@@ -300,16 +300,22 @@ window.onYouTubeIframeAPIReady = function () {
     }
 };
 
+function updateAudioFxVisibility(visible) {
+    const group = document.getElementById('audio-fx-group');
+    if (group) {
+        group.style.display = visible ? 'flex' : 'none';
+    }
+}
+
 function startIframeFallback(videoId) {
     activePlayerMode = 'iframe';
     currentPlayingVideoId = videoId;
+    updateAudioFxVisibility(false);
     player.pause();
     player.removeAttribute('src');
     player.style.display = 'none';
     const ytContainer = document.getElementById('yt-iframe-container');
     if (ytContainer) ytContainer.style.display = 'block';
-    const compatBadge = document.getElementById('compat-mode-badge');
-    if (compatBadge) compatBadge.style.display = 'flex';
 
     if (!window.YT || !window.YT.Player) {
         loadYouTubeIframeAPI();
@@ -355,8 +361,7 @@ function stopAllPlayers() {
     player.style.display = 'block';
     const ytContainer = document.getElementById('yt-iframe-container');
     if (ytContainer) ytContainer.style.display = 'none';
-    const compatBadge = document.getElementById('compat-mode-badge');
-    if (compatBadge) compatBadge.style.display = 'none';
+    updateAudioFxVisibility(false);
     if (ytPlayer && typeof ytPlayer.stopVideo === 'function') {
         try { ytPlayer.stopVideo(); } catch (e) {}
     }
@@ -423,6 +428,7 @@ function getStatusObject() {
         pitchShift: typeof currentPitchShift !== 'undefined' ? currentPitchShift : 0,
         vocalMode: currentVocalMode,
         playerMode: activePlayerMode,
+        supportsAudioFx: activePlayerMode === 'video',
         echoEnabled: isEchoEnabled,
         autoplayIdle: isAutoplayIdle,
     };
@@ -1495,6 +1501,9 @@ function updateNextSongPrompt() {
 }
 
 function renderPlaylist() {
+    const countBadge = document.getElementById('playlist-count-badge');
+    if (countBadge) countBadge.innerText = `(${playlist.length})`;
+
     if (playlist.length === 0) {
         playlistItems.innerHTML = '<p style="text-align: center; color: rgba(255,255,255,0.3); padding-top: 20px;">目前沒有待播歌曲</p>';
         updateNextSongPrompt();
@@ -1651,15 +1660,27 @@ async function playSong(index) {
     logDebug(`正在解析歌曲: ${item.title}`);
 
     try {
+        if (item.isLocalFile && item.localUrl) {
+            updateAudioFxVisibility(true);
+            player.src = item.localUrl;
+            if (audioCtx && audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+            await player.play().catch(() => {});
+            broadcastP2PState();
+            return;
+        }
+
         const stream = await YouTubeClient.resolveStream(item.id);
         if (thisRequestId !== playRequestId) return; // Ignore if another song was requested while resolving
 
         if (stream.mode === 'iframe') {
-            logDebug(`純網頁相容模式：使用 YouTube IFrame 播放`);
+            logDebug(`相容播放模式：使用 YouTube 內嵌播放器`);
             startIframeFallback(item.id);
             return;
         }
 
+        updateAudioFxVisibility(true);
         const streamUrl = stream.url;
         logDebug(`取得串流網址: ${streamUrl.substring(0, 50)}...`);
 
@@ -1998,10 +2019,14 @@ const settingsModal = document.getElementById('settings-modal');
 const closeSettings = document.getElementById('close-settings');
 const saveSettingsBtn = document.getElementById('save-settings-btn');
 const pcAdminPass = document.getElementById('pc-admin-pass');
+const pcBackendUrl = document.getElementById('pc-backend-url');
 
 if (settingsBtn) {
     settingsBtn.addEventListener('click', () => {
         if (pcAdminPass) pcAdminPass.value = localStorage.getItem('karaoke_admin_pass') || '';
+        if (pcBackendUrl && typeof YouTubeClient !== 'undefined') {
+            pcBackendUrl.value = YouTubeClient.getCustomBackendUrl();
+        }
         if (settingsModal) settingsModal.style.display = 'block';
     });
 }
@@ -2016,8 +2041,84 @@ if (saveSettingsBtn) {
     saveSettingsBtn.addEventListener('click', () => {
         if (pcAdminPass) {
             localStorage.setItem('karaoke_admin_pass', pcAdminPass.value);
-            alert('系統設定已儲存！');
-            if (settingsModal) settingsModal.style.display = 'none';
         }
+        if (pcBackendUrl && typeof YouTubeClient !== 'undefined') {
+            YouTubeClient.setCustomBackendUrl(pcBackendUrl.value);
+        }
+        alert('系統設定已儲存！');
+        if (settingsModal) settingsModal.style.display = 'none';
+    });
+}
+
+// --- 劇院模式與滑出式點歌抽屜 ---
+const appEl = document.getElementById('app');
+const sidebarEl = document.getElementById('sidebar-section');
+const drawerBackdrop = document.getElementById('drawer-backdrop');
+const toggleDrawerBtn = document.getElementById('toggle-drawer-btn');
+const closeDrawerBtn = document.getElementById('close-drawer-btn');
+const pinSidebarBtn = document.getElementById('pin-sidebar-btn');
+
+function openDrawer() {
+    if (!sidebarEl) return;
+    sidebarEl.classList.add('drawer-open');
+    if (drawerBackdrop && appEl && appEl.classList.contains('theater-mode')) {
+        drawerBackdrop.classList.add('active');
+    }
+}
+
+function closeDrawer() {
+    if (!sidebarEl) return;
+    sidebarEl.classList.remove('drawer-open');
+    if (drawerBackdrop) drawerBackdrop.classList.remove('active');
+}
+
+if (toggleDrawerBtn) {
+    toggleDrawerBtn.addEventListener('click', () => {
+        if (appEl && !appEl.classList.contains('theater-mode')) {
+            appEl.classList.add('theater-mode');
+            closeDrawer();
+            return;
+        }
+        if (sidebarEl && sidebarEl.classList.contains('drawer-open')) closeDrawer();
+        else openDrawer();
+    });
+}
+
+if (closeDrawerBtn) closeDrawerBtn.addEventListener('click', closeDrawer);
+if (drawerBackdrop) drawerBackdrop.addEventListener('click', closeDrawer);
+
+if (pinSidebarBtn && appEl) {
+    pinSidebarBtn.addEventListener('click', () => {
+        const isTheaterNow = appEl.classList.toggle('theater-mode');
+        const span = pinSidebarBtn.querySelector('span');
+        if (isTheaterNow) {
+            if (span) span.innerText = '並排顯示';
+            closeDrawer();
+        } else {
+            if (span) span.innerText = '劇院大畫面';
+            if (drawerBackdrop) drawerBackdrop.classList.remove('active');
+        }
+    });
+}
+
+// --- 本機影片/音檔匯入（免伺服器 100% 支援升降 Key、去人聲與迴音）---
+const localFileBtn = document.getElementById('local-file-btn');
+const localFileInput = document.getElementById('local-file-input');
+if (localFileBtn && localFileInput) {
+    localFileBtn.addEventListener('click', () => localFileInput.click());
+    localFileInput.addEventListener('change', (e) => {
+        const files = Array.from(e.target.files || []);
+        files.forEach((file) => {
+            const localUrl = URL.createObjectURL(file);
+            addToPlaylist({
+                id: `local_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+                title: file.name.replace(/\.[^/.]+$/, ''),
+                thumbnail: 'image/LiyuChillGuy.svg',
+                isLocalFile: true,
+                localUrl: localUrl,
+            }, { skipDuplicateConfirm: true });
+        });
+        localFileInput.value = '';
+        switchTab('playlist-tab');
     });
 }

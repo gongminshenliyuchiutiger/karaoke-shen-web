@@ -12,7 +12,8 @@
 </head>
 
 <body>
-  <div id="app" class="fade-in">
+  <div id="app" class="fade-in theater-mode">
+    <div id="drawer-backdrop" class="drawer-backdrop"></div>
     <header style="position: relative;">
       <h1 style="display:inline-block; margin:0;">卡拉OK神歡唱系統</h1>
       <button id="settings-btn" class="btn btn-ghost btn-icon-only" style="position: absolute; right: 20px; top: 20px; font-size: 1.2rem; cursor: pointer; color: #888; background: transparent; border: none; transition: color 0.3s;" title="系統設定" onmouseover="this.style.color='#bb86fc'" onmouseout="this.style.color='#888'">
@@ -35,15 +36,15 @@
             <div id="yt-player"></div>
           </div>
           <div id="danmaku-layer"></div>
-          <div id="compat-mode-badge" style="display: none;">
-            <i class="fas fa-info-circle"></i> 相容播放模式（此來源不支援升降 Key 與去人聲）
-          </div>
         </div>
 
         <div class="controls-row">
           <div class="song-info">
             <h2 id="now-playing-title">尚未播放歌曲</h2>
             <div class="song-actions-row">
+              <button class="btn btn-small" id="toggle-drawer-btn" style="background: #03dac6; color: #000;" title="開啟/收合點歌與待播面板">
+                <i class="fas fa-list-ul"></i> <span>點歌 / 待播</span> <span id="playlist-count-badge">(0)</span>
+              </button>
               <button class="btn btn-small" id="skip-btn" title="下一首">
                 <i class="fas fa-step-forward"></i> 切歌
               </button>
@@ -62,48 +63,58 @@
               <input type="range" id="volume-slider" min="0" max="1" step="0.01" value="1">
             </div>
 
-            <button class="btn btn-small btn-ghost" id="echo-toggle-btn" title="KTV 包廂空間迴音">
-              <i class="fas fa-microphone-alt"></i> <span>迴音</span>
-            </button>
-
-            <div class="mode-selector">
-              <span class="mode-label active" id="label-guide">導唱</span>
-              <div class="knob-switch" id="karaoke-knob">
-                <div class="knob-inner"></div>
-              </div>
-              <span class="mode-label" id="label-singing">歡唱</span>
-            </div>
-
-            <div class="key-controls">
-              <button class="btn btn-pill btn-pitch-up" id="key-up-btn" title="升 ♯ +">
-                升 ♯ +
+            <div id="audio-fx-group" class="audio-fx-group" style="display: none;">
+              <button class="btn btn-small btn-ghost" id="echo-toggle-btn" title="KTV 包廂空間迴音">
+                <i class="fas fa-microphone-alt"></i> <span>迴音</span>
               </button>
-              <div class="key-display-wrapper">
-                <div class="key-display" id="key-display">原調</div>
-                <div class="key-visual-scale" id="key-visual-scale">
-                  <div class="scale-dot"></div>
-                  <div class="scale-dot"></div>
-                  <div class="scale-dot"></div>
-                  <div class="scale-dot"></div>
-                  <div class="scale-dot"></div>
-                  <div class="scale-dot active"></div>
-                  <div class="scale-dot"></div>
-                  <div class="scale-dot"></div>
-                  <div class="scale-dot"></div>
-                  <div class="scale-dot"></div>
-                  <div class="scale-dot"></div>
+
+              <div class="mode-selector">
+                <span class="mode-label active" id="label-guide">導唱</span>
+                <div class="knob-switch" id="karaoke-knob">
+                  <div class="knob-inner"></div>
                 </div>
+                <span class="mode-label" id="label-singing">歡唱</span>
               </div>
-              <button class="btn btn-pill btn-pitch-down" id="key-down-btn" title="- 降 ♭">
-                - 降 ♭
-              </button>
-              <button class="btn btn-small btn-original-key" id="key-reset-btn">原調</button>
+
+              <div class="key-controls">
+                <button class="btn btn-pill btn-pitch-up" id="key-up-btn" title="升 ♯ +">
+                  升 ♯ +
+                </button>
+                <div class="key-display-wrapper">
+                  <div class="key-display" id="key-display">原調</div>
+                  <div class="key-visual-scale" id="key-visual-scale">
+                    <div class="scale-dot"></div>
+                    <div class="scale-dot"></div>
+                    <div class="scale-dot"></div>
+                    <div class="scale-dot"></div>
+                    <div class="scale-dot"></div>
+                    <div class="scale-dot active"></div>
+                    <div class="scale-dot"></div>
+                    <div class="scale-dot"></div>
+                    <div class="scale-dot"></div>
+                    <div class="scale-dot"></div>
+                    <div class="scale-dot"></div>
+                  </div>
+                </div>
+                <button class="btn btn-pill btn-pitch-down" id="key-down-btn" title="- 降 ♭">
+                  - 降 ♭
+                </button>
+                <button class="btn btn-small btn-original-key" id="key-reset-btn">原調</button>
+              </div>
             </div>
           </div>
         </div>
       </div>
 
-      <div class="sidebar-section">
+      <div class="sidebar-section" id="sidebar-section">
+        <div class="sidebar-drawer-bar">
+          <button class="btn btn-ghost btn-small" id="pin-sidebar-btn" title="切換劇院全寬 / 左右並排">
+            <i class="fas fa-columns"></i> <span>並排顯示</span>
+          </button>
+          <button class="btn btn-ghost btn-icon-only" id="close-drawer-btn" title="收合面板">
+            <i class="fas fa-times"></i>
+          </button>
+        </div>
         <div class="tabs-nav">
           <button class="tab-btn active" data-tab="playlist-tab">
             <i class="fas fa-list"></i> 待播
@@ -125,6 +136,10 @@
             <div class="playlist-header">
               <span>待播清單</span>
               <div class="playlist-actions">
+                <button class="btn btn-ghost btn-icon-only" id="local-file-btn" title="播放本機影片/音檔（支援升降 Key 與去人聲）">
+                  <i class="fas fa-folder-open"></i>
+                </button>
+                <input type="file" id="local-file-input" accept="video/*,audio/*" multiple style="display: none;">
                 <button class="btn btn-ghost btn-icon-only" id="export-playlist-btn" title="匯出清單">
                   <i class="fas fa-file-export"></i>
                 </button>
@@ -195,18 +210,19 @@
 
     <!-- Settings Modal (PC) -->
     <div id="settings-modal" style="display: none; position: fixed; z-index: 9999; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8);">
-      <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); background: #1e1e1e; padding: 25px; border-radius: 12px; width: 90%; max-width: 400px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); border: 1px solid rgba(187,134,252,0.2);">
-        <h2 style="color: #bb86fc; margin-top: 0; margin-bottom: 20px; font-size: 1.5rem;"><i class="fas fa-key"></i> 系統設定</h2>
-        <label for="pc-admin-pass" style="color: #e0e0e0; font-size: 0.95rem;">手機端管理員密碼：</label>
-        <div style="display: flex; gap: 10px; margin-top: 10px;">
-          <input type="password" id="pc-admin-pass" placeholder="(預設為空：允許所有人進入)" style="flex: 1; padding: 10px; border-radius: 8px; border: 1px solid #444; background: #121212; color: white; font-size: 1rem;">
-          <button id="save-settings-btn" style="background: #bb86fc; color: #000; border: none; padding: 10px 20px; border-radius: 8px; font-weight: bold; cursor: pointer; transition: background 0.3s;" onmouseover="this.style.background='#d0a6ff'" onmouseout="this.style.background='#bb86fc'">儲存</button>
-        </div>
-        <p style="font-size: 0.85rem; color: #888; margin-top: 15px; line-height: 1.4;">
-          如果不填寫密碼（空白），任何開啟手機端網頁的人都能解鎖管理員面板（控制切歌、升降KEY等）。<br><br>
-          <span style="color: #cf6679;">【提示】公開場合建議設定密碼。</span>
+      <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); background: #1e1e1e; padding: 25px; border-radius: 12px; width: 90%; max-width: 440px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); border: 1px solid rgba(187,134,252,0.2);">
+        <h2 style="color: #bb86fc; margin-top: 0; margin-bottom: 18px; font-size: 1.4rem;"><i class="fas fa-cog"></i> 系統設定</h2>
+        <label for="pc-admin-pass" style="color: #e0e0e0; font-size: 0.92rem;">手機端管理員密碼：</label>
+        <input type="password" id="pc-admin-pass" placeholder="(預設為空：允許所有人進入)" style="width: 100%; box-sizing: border-box; margin-top: 8px; margin-bottom: 16px; padding: 10px; border-radius: 8px; border: 1px solid #444; background: #121212; color: white; font-size: 0.95rem;">
+
+        <label for="pc-backend-url" style="color: #e0e0e0; font-size: 0.92rem;">串流伺服器網址（選填，解鎖線上歌曲升降 Key／去人聲）：</label>
+        <input type="url" id="pc-backend-url" placeholder="例：https://你的server.onrender.com" style="width: 100%; box-sizing: border-box; margin-top: 8px; padding: 10px; border-radius: 8px; border: 1px solid #444; background: #121212; color: white; font-size: 0.95rem;">
+        <p style="font-size: 0.8rem; color: #999; margin: 8px 0 16px 0; line-height: 1.45;">
+          純靜態網頁下亦可透過「本機檔案」按鈕直接播電腦裡的影片與音樂（完整支援升降 Key、去人聲與迴音）。若希望線上點歌也啟用音訊特效，可將專案內的 <code>server.py</code> 部署至 Render / Zeabur 後填入網址。
         </p>
-        <button id="close-settings" style="position: absolute; top: 15px; right: 15px; background: transparent; border: none; color: #888; font-size: 1.5rem; cursor: pointer; transition: color 0.3s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='#888'">&times;</button>
+
+        <button id="save-settings-btn" style="width: 100%; background: #bb86fc; color: #000; border: none; padding: 10px 20px; border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 1rem;">儲存設定</button>
+        <button id="close-settings" style="position: absolute; top: 15px; right: 15px; background: transparent; border: none; color: #888; font-size: 1.5rem; cursor: pointer;">&times;</button>
       </div>
     </div>
 

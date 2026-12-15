@@ -20,6 +20,22 @@
     ];
 
     let backendAvailable = null; // null = 未檢查, true = 有後端, false = 純靜態網頁
+    const STORAGE_BACKEND_KEY = 'karaoke_backend_url';
+
+    function getCustomBackendUrl() {
+        return (localStorage.getItem(STORAGE_BACKEND_KEY) || '').trim().replace(/\/+$/, '');
+    }
+
+    function setCustomBackendUrl(url) {
+        const cleaned = (url || '').trim().replace(/\/+$/, '');
+        if (cleaned) localStorage.setItem(STORAGE_BACKEND_KEY, cleaned);
+        else localStorage.removeItem(STORAGE_BACKEND_KEY);
+        backendAvailable = null; // 重置快取，下次重新偵測
+    }
+
+    function getApiBase() {
+        return getCustomBackendUrl() || '';
+    }
 
     async function fetchWithTimeout(url, options = {}, timeoutMs = 4500) {
         const controller = new AbortController();
@@ -34,19 +50,21 @@
 
     async function checkBackend() {
         if (backendAvailable !== null) return backendAvailable;
+        const customUrl = getCustomBackendUrl();
         const host = location.hostname || '';
         if (
-            location.protocol === 'file:' ||
-            host.endsWith('.github.io') ||
-            host.endsWith('.vercel.app') ||
-            host.endsWith('.netlify.app') ||
-            host.endsWith('.pages.dev')
+            !customUrl &&
+            (location.protocol === 'file:' ||
+                host.endsWith('.github.io') ||
+                host.endsWith('.vercel.app') ||
+                host.endsWith('.netlify.app') ||
+                host.endsWith('.pages.dev'))
         ) {
             backendAvailable = false;
             return false;
         }
         try {
-            const res = await fetchWithTimeout('/api/ping', {}, 1500);
+            const res = await fetchWithTimeout(`${getApiBase()}/api/ping`, {}, 2000);
             if (res.ok) {
                 const data = await res.json();
                 backendAvailable = (data && data.status === 'ok');
@@ -143,7 +161,7 @@
     async function searchYouTube(query, count = 20) {
         const hasBackend = await checkBackend();
         if (hasBackend) {
-            const res = await fetch(`/api/search?q=${encodeURIComponent(query)}&count=${count}`);
+            const res = await fetch(`${getApiBase()}/api/search?q=${encodeURIComponent(query)}&count=${count}`);
             if (res.ok) {
                 const data = await res.json();
                 return data.results || [];
@@ -163,7 +181,7 @@
         const hasBackend = await checkBackend();
         if (hasBackend) {
             try {
-                const res = await fetch(`/api/video_info?url=${encodeURIComponent(url)}`);
+                const res = await fetch(`${getApiBase()}/api/video_info?url=${encodeURIComponent(url)}`);
                 if (res.ok) {
                     const data = await res.json();
                     if (data && data.video) return data.video;
@@ -216,35 +234,11 @@
         if (hasBackend) {
             return {
                 mode: 'video',
-                url: `/api/proxy_stream?v=${encodeURIComponent(videoId)}`,
+                url: `${getApiBase()}/api/proxy_stream?v=${encodeURIComponent(videoId)}`,
             };
         }
 
-        // 純網頁模式：嘗試透過公開 Piped API 取得含有音視訊的直連串流
-        for (const base of PIPED_INSTANCES) {
-            try {
-                const res = await fetchWithTimeout(`${base}/streams/${encodeURIComponent(videoId)}`, {}, 4500);
-                if (!res.ok) continue;
-                const data = await res.json();
-                const streams = (data && data.videoStreams) || [];
-                // 找同時有音訊與視訊的 mp4/webm 串流（videoOnly === false）
-                const progressive = streams.filter((s) => !s.videoOnly && s.url);
-                const preferred =
-                    progressive.find((s) => s.quality === '720p' && s.format === 'MPEG_4') ||
-                    progressive.find((s) => s.quality === '360p' && s.format === 'MPEG_4') ||
-                    progressive[0];
-                if (preferred && preferred.url) {
-                    return {
-                        mode: 'video',
-                        url: preferred.url,
-                    };
-                }
-            } catch (e) {
-                // 換下一個實例
-            }
-        }
-
-        // 備援：回退至 YouTube IFrame Player API（100% 跨平台可播）
+        // 純靜態網頁無後端時直接回退至 YouTube IFrame（免去等待失效節點逾時）
         return {
             mode: 'iframe',
             videoId: videoId,
@@ -253,6 +247,8 @@
 
     global.YouTubeClient = {
         checkBackend,
+        getCustomBackendUrl,
+        setCustomBackendUrl,
         extractYouTubeId,
         searchYouTube,
         getVideoInfo,

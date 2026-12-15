@@ -103,6 +103,7 @@ body {
 
 /* Main App Container */
 #app {
+  width: 100%;
   max-width: 1400px;
   margin: 0 auto;
   display: flex;
@@ -1514,4 +1515,89 @@ footer {
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+}
+
+
+/* --- 劇院大畫面 + 滑出式點歌抽屜 (Drawer) --- */
+.audio-fx-group {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.sidebar-drawer-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 8px;
+    margin-bottom: 4px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.drawer-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.55);
+    backdrop-filter: blur(2px);
+    z-index: 900;
+}
+
+.drawer-backdrop.active {
+    display: block;
+}
+
+/* 預設劇院模式：主畫面全寬大螢幕，側欄變成右側滑出式抽屜 */
+#app.theater-mode .main-content {
+    grid-template-columns: 1fr;
+    height: auto;
+    min-height: 0;
+}
+
+#app.theater-mode .player-section {
+    max-width: 1240px;
+    width: 100%;
+    margin: 0 auto;
+    box-sizing: border-box;
+}
+
+#app.theater-mode #video-wrapper {
+    max-height: 68vh;
+    width: 100%;
+    margin: 0 auto;
+}
+
+#app.theater-mode .sidebar-section {
+    position: fixed;
+    top: 16px;
+    right: 16px;
+    bottom: 16px;
+    width: 400px;
+    max-width: calc(100vw - 32px);
+    height: auto;
+    max-height: none;
+    z-index: 950;
+    transform: translateX(calc(100% + 48px));
+    visibility: hidden;
+    pointer-events: none;
+    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.28s;
+    box-shadow: -10px 0 40px rgba(0, 0, 0, 0.75);
+}
+
+#app.theater-mode .sidebar-section.drawer-open {
+    transform: translateX(0);
+    visibility: visible;
+    pointer-events: auto;
+}
+
+/* 桌機並排模式時隱藏抽屜關閉按鈕 */
+#app:not(.theater-mode) #close-drawer-btn {
+    display: none;
+}
+
+@media (max-width: 1024px) {
+    #pin-sidebar-btn {
+        display: none;
+    }
 }

@@ -673,40 +673,42 @@
                     <i class="fas fa-volume-up" style="color: #888;"></i>
                 </div>
 
-                <div class="admin-playback-controls" style="margin-bottom: 10px;">
-                    <button class="btn-control" style="background: #e91e63; color: white;"
-                        onclick="remoteVocalMode('guide')">
-                        <i class="fas fa-microphone-alt"></i> 導唱
-                    </button>
-                    <button class="btn-control" style="background: #9c27b0; color: white;"
-                        onclick="remoteVocalMode('singing')">
-                        <i class="fas fa-microphone-slash"></i> 歡唱
-                    </button>
+                <div id="mobile-audio-fx-group">
+                    <div class="admin-playback-controls" style="margin-bottom: 10px;">
+                        <button class="btn-control" style="background: #e91e63; color: white;"
+                            onclick="remoteVocalMode('guide')">
+                            <i class="fas fa-microphone-alt"></i> 導唱
+                        </button>
+                        <button class="btn-control" style="background: #9c27b0; color: white;"
+                            onclick="remoteVocalMode('singing')">
+                            <i class="fas fa-microphone-slash"></i> 歡唱
+                        </button>
+                        <button class="btn-control" id="mobile-echo-btn" style="background: #00796b; color: white;" onclick="remoteToggleEcho()">
+                            <i class="fas fa-microphone-alt"></i> 迴音
+                        </button>
+                    </div>
+
+                    <div class="admin-playback-controls" style="margin-bottom: 12px;">
+                        <button class="btn-control" style="background: #2196f3; color: white;" onclick="remotePitch(-1)">
+                            <i class="fas fa-arrow-down"></i> 降KEY
+                        </button>
+                        <button class="btn-control" style="background: #607d8b; color: white;" onclick="remoteResetPitch()">
+                            原調
+                        </button>
+                        <button class="btn-control" style="background: #4caf50; color: white;" onclick="remotePitch(1)">
+                            <i class="fas fa-arrow-up"></i> 升KEY
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="admin-playback-controls" style="margin-bottom: 12px;">
                     <button class="btn-control"
                         style="background: linear-gradient(45deg, #ff00ff, #00ffff); color: white;"
                         onclick="remoteToggleFX()">
                         <i class="fas fa-magic"></i> 霓虹模式
                     </button>
-                </div>
-
-                <div class="admin-playback-controls" style="margin-bottom: 20px;">
-                    <button class="btn-control" style="background: #2196f3; color: white;" onclick="remotePitch(-1)">
-                        <i class="fas fa-arrow-down"></i> 降KEY
-                    </button>
-                    <button class="btn-control" style="background: #607d8b; color: white;" onclick="remoteResetPitch()">
-                        原調
-                    </button>
-                    <button class="btn-control" style="background: #4caf50; color: white;" onclick="remotePitch(1)">
-                        <i class="fas fa-arrow-up"></i> 升KEY
-                    </button>
-                </div>
-                
-                <div class="admin-playback-controls" style="margin-bottom: 12px;">
                     <button class="btn-control" id="mobile-mode-btn" style="background: #3f51b5; color: white;" onclick="remoteToggleMode()">
                         <i class="fas fa-repeat"></i> <span id="mobile-mode-text">全曲循環</span>
-                    </button>
-                    <button class="btn-control" id="mobile-echo-btn" style="background: #00796b; color: white;" onclick="remoteToggleEcho()">
-                        <i class="fas fa-microphone-alt"></i> 迴音
                     </button>
                     <button class="btn-control" id="mobile-autoplay-btn" style="background: #5d4037; color: white;" onclick="remoteToggleAutoplayIdle()">
                         <i class="fas fa-infinity"></i> 公播
@@ -896,8 +898,12 @@
                             if (msg.status.thumbnail) npThumb.src = msg.status.thumbnail;
                             npTime.innerText = `${formatSec(msg.status.currentTime)} / ${formatSec(msg.status.duration)}`;
                             const pShift = msg.status.pitchShift || 0;
+                            const fxSupported = !!msg.status.supportsAudioFx;
+                            npKeyBadge.style.display = fxSupported ? 'inline' : 'none';
                             npKeyBadge.innerText = pShift === 0 ? '原調' : (pShift > 0 ? `+${pShift} Key` : `${pShift} Key`);
-                            npCompatHint.style.display = msg.status.playerMode === 'iframe' ? 'block' : 'none';
+                            npCompatHint.style.display = 'none';
+                            const mobileFxGroup = document.getElementById('mobile-audio-fx-group');
+                            if (mobileFxGroup) mobileFxGroup.style.display = fxSupported ? 'block' : 'none';
 
                             if (mobileProgressSlider && !isDraggingProgress) {
                                 mobileProgressSlider.max = Math.max(1, Math.floor(msg.status.duration || 100));
