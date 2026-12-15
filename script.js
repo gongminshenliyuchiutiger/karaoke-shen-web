@@ -1,0 +1,1791 @@
+/**
+ * Professional Web Audio Pitch Shifter implementation
+ * Based on Chris Wilson's phase-coherent dual-delay granular resynthesis
+ */
+function createFadeBuffer(context, activeTime, fadeTime) {
+    const length1 = Math.floor(activeTime * context.sampleRate);
+    const length2 = Math.floor((activeTime - 2 * fadeTime) * context.sampleRate);
+    const length = length1 + length2;
+    const buffer = context.createBuffer(1, length, context.sampleRate);
+    const p = buffer.getChannelData(0);
+    const fadeLength = Math.floor(fadeTime * context.sampleRate);
+    const fadeIndex1 = fadeLength;
+    const fadeIndex2 = length1 - fadeLength;
+
+    for (let i = 0; i < length1; ++i) {
+        let value;
+        if (i < fadeIndex1) {
+            value = Math.sqrt(i / fadeLength);
+        } else if (i >= fadeIndex2) {
+            value = Math.sqrt(1 - (i - fadeIndex2) / fadeLength);
+        } else {
+            value = 1;
+        }
+        p[i] = value;
+    }
+    for (let i = length1; i < length; ++i) {
+        p[i] = 0;
+    }
+    return buffer;
+}
+
+function createDelayTimeBuffer(context, activeTime, fadeTime, shiftUp) {
+    const length1 = Math.floor(activeTime * context.sampleRate);
+    const length2 = Math.floor((activeTime - 2 * fadeTime) * context.sampleRate);
+    const length = length1 + length2;
+    const buffer = context.createBuffer(1, length, context.sampleRate);
+    const p = buffer.getChannelData(0);
+
+    for (let i = 0; i < length1; ++i) {
+        if (shiftUp) {
+            p[i] = (length1 - i) / length;
+        } else {
+            p[i] = i / length1;
+        }
+    }
+    for (let i = length1; i < length; ++i) {
+        p[i] = 0;
+    }
+    return buffer;
+}
+
+class Jungle {
+    constructor(context) {
+        this.context = context;
+        this.input = context.createGain();
+        this.output = context.createGain();
+
+        this.bufferTime = 0.100;
+        this.fadeTime = 0.050;
+        this.delayTime = 0.100;
+
+        const shiftDownBuffer = createDelayTimeBuffer(context, this.bufferTime, this.fadeTime, false);
+        const shiftUpBuffer = createDelayTimeBuffer(context, this.bufferTime, this.fadeTime, true);
+
+        this.mod1 = context.createBufferSource();
+        this.mod2 = context.createBufferSource();
+        this.mod3 = context.createBufferSource();
+        this.mod4 = context.createBufferSource();
+
+        this.mod1.buffer = shiftDownBuffer;
+        this.mod2.buffer = shiftDownBuffer;
+        this.mod3.buffer = shiftUpBuffer;
+        this.mod4.buffer = shiftUpBuffer;
+
+        this.mod1.loop = true;
+        this.mod2.loop = true;
+        this.mod3.loop = true;
+        this.mod4.loop = true;
+
+        this.mod1Gain = context.createGain();
+        this.mod2Gain = context.createGain();
+        this.mod3Gain = context.createGain();
+        this.mod4Gain = context.createGain();
+        this.mod3Gain.gain.value = 0;
+        this.mod4Gain.gain.value = 0;
+
+        this.mod1.connect(this.mod1Gain);
+        this.mod2.connect(this.mod2Gain);
+        this.mod3.connect(this.mod3Gain);
+        this.mod4.connect(this.mod4Gain);
+
+        this.modGain1 = context.createGain();
+        this.modGain2 = context.createGain();
+
+        this.delay1 = context.createDelay();
+        this.delay2 = context.createDelay();
+
+        this.mod1Gain.connect(this.modGain1);
+        this.mod2Gain.connect(this.modGain2);
+        this.mod3Gain.connect(this.modGain1);
+        this.mod4Gain.connect(this.modGain2);
+
+        this.modGain1.connect(this.delay1.delayTime);
+        this.modGain2.connect(this.delay2.delayTime);
+
+        const fadeBuffer = createFadeBuffer(context, this.bufferTime, this.fadeTime);
+        this.fade1 = context.createBufferSource();
+        this.fade2 = context.createBufferSource();
+        this.fade1.buffer = fadeBuffer;
+        this.fade2.buffer = fadeBuffer;
+        this.fade1.loop = true;
+        this.fade2.loop = true;
+
+        this.mix1 = context.createGain();
+        this.mix2 = context.createGain();
+        this.mix1.gain.value = 0;
+        this.mix2.gain.value = 0;
+
+        this.fade1.connect(this.mix1.gain);
+        this.fade2.connect(this.mix2.gain);
+
+        this.input.connect(this.delay1);
+        this.input.connect(this.delay2);
+        this.delay1.connect(this.mix1);
+        this.delay2.connect(this.mix2);
+        this.mix1.connect(this.output);
+        this.mix2.connect(this.output);
+
+        const t = context.currentTime + 0.050;
+        const t2 = t + this.bufferTime - this.fadeTime;
+        this.mod1.start(t);
+        this.mod2.start(t2);
+        this.mod3.start(t);
+        this.mod4.start(t2);
+        this.fade1.start(t);
+        this.fade2.start(t2);
+
+        this.setPitchOffset(0);
+    }
+
+    setDelay(d) {
+        this.modGain1.gain.setTargetAtTime(0.5 * d, this.context.currentTime, 0.010);
+        this.modGain2.gain.setTargetAtTime(0.5 * d, this.context.currentTime, 0.010);
+    }
+
+    setPitchOffset(mult) {
+        if (mult > 0) {
+            this.mod1Gain.gain.value = 0;
+            this.mod2Gain.gain.value = 0;
+            this.mod3Gain.gain.value = 1;
+            this.mod4Gain.gain.value = 1;
+        } else {
+            this.mod1Gain.gain.value = 1;
+            this.mod2Gain.gain.value = 1;
+            this.mod3Gain.gain.value = 0;
+            this.mod4Gain.gain.value = 0;
+        }
+        this.setDelay(this.delayTime * Math.abs(mult));
+    }
+}
+
+const player = document.getElementById('player');
+const searchInput = document.getElementById('search-input');
+const searchBtn = document.getElementById('search-btn');
+const resultsSection = document.getElementById('results-section');
+const resultsGrid = document.getElementById('results-grid');
+const loader = document.getElementById('search-loader');
+const playlistItems = document.getElementById('playlist-items');
+const nowPlayingTitle = document.getElementById('now-playing-title');
+const karaokeKnob = document.getElementById('karaoke-knob');
+const labelGuide = document.getElementById('label-guide');
+const labelSinging = document.getElementById('label-singing');
+
+const exportBtn = document.getElementById('export-playlist-btn');
+const importBtn = document.getElementById('import-playlist-btn');
+const mascot = document.getElementById('floating-mascot');
+
+const skipBtn = document.getElementById('skip-btn');
+const volumeSlider = document.getElementById('volume-slider');
+const clearPlaylistBtn = document.getElementById('clear-playlist-btn');
+
+// Key change controls
+const keyDownBtn = document.getElementById('key-down-btn');
+const keyUpBtn = document.getElementById('key-up-btn');
+const keyResetBtn = document.getElementById('key-reset-btn');
+const keyDisplay = document.getElementById('key-display');
+
+// New UI Elements
+const tabBtns = document.querySelectorAll('.tab-btn');
+const tabPanes = document.querySelectorAll('.tab-pane');
+const nextSongText = document.getElementById('next-song-text');
+const favoritesItems = document.getElementById('favorites-items');
+const historyItems = document.getElementById('history-items');
+const loadMoreContainer = document.getElementById('load-more-container');
+const qrcodeImg = document.getElementById('qrcode-img');
+const mobileUrlText = document.getElementById('mobile-url');
+const mobileFab = document.getElementById('mobile-fab');
+const mobilePopup = document.getElementById('mobile-access-popup');
+const closeMobilePopup = document.getElementById('close-mobile-popup');
+const mobileUrlLink = document.getElementById('mobile-url-link');
+const copyMobileBtn = document.getElementById('copy-mobile-link');
+const loadMoreBtn = document.getElementById('load-more-btn');
+
+let playlist = [];
+let favorites = JSON.parse(localStorage.getItem('karaoke_favorites') || '[]');
+let history = JSON.parse(localStorage.getItem('karaoke_history') || '[]');
+let currentIndex = -1;
+let playRequestId = 0;
+let lastSearchQuery = '';
+let searchResultsOffset = 0;
+let playbackMode = 'loop'; // 'loop', 'repeat', 'shuffle'
+
+// Dragging state for FAB and Mascot
+function makeDraggable(el) {
+    let pos1 = 0, pos2 = 0, pos3 = 0, pos4 = 0;
+    el.onmousedown = dragMouseDown;
+
+    function dragMouseDown(e) {
+        // Don't drag if clicking buttons inside popups
+        if (e.target.closest('button')) return;
+
+        e = e || window.event;
+        e.preventDefault();
+        pos3 = e.clientX;
+        pos4 = e.clientY;
+        document.onmouseup = closeDragElement;
+        document.onmousemove = elementDrag;
+        el.style.transition = 'none';
+    }
+
+    function elementDrag(e) {
+        e = e || window.event;
+        e.preventDefault();
+        pos1 = pos3 - e.clientX;
+        pos2 = pos4 - e.clientY;
+        pos3 = e.clientX;
+        pos4 = e.clientY;
+
+        const newTop = el.offsetTop - pos2;
+        const newLeft = el.offsetLeft - pos1;
+
+        // Boundaries
+        const margin = 10;
+        const boundedTop = Math.max(margin, Math.min(window.innerHeight - el.offsetHeight - margin, newTop));
+        const boundedLeft = Math.max(margin, Math.min(window.innerWidth - el.offsetWidth - margin, newLeft));
+
+        el.style.top = boundedTop + "px";
+        el.style.left = boundedLeft + "px";
+        el.style.bottom = 'auto';
+        el.style.right = 'auto';
+    }
+
+    function closeDragElement() {
+        document.onmouseup = null;
+        document.onmousemove = null;
+        el.style.transition = '';
+    }
+}
+
+const mobileWidget = document.getElementById('mobile-remote-widget');
+if (mobileWidget) makeDraggable(mobileWidget);
+if (mascot) makeDraggable(mascot);
+
+// Tab Switching Logic
+tabBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+        const targetTab = btn.getAttribute('data-tab');
+
+        tabBtns.forEach(b => b.classList.remove('active'));
+        tabPanes.forEach(p => p.classList.remove('active'));
+
+        btn.classList.add('active');
+        document.getElementById(targetTab).classList.add('active');
+
+        if (targetTab === 'favorites-tab') renderFavorites();
+        if (targetTab === 'history-tab') renderHistory();
+    });
+});
+
+// --- 雙播放引擎統一控制 (HTML5 Video + YouTube IFrame 備援) ---
+let activePlayerMode = 'video'; // 'video' | 'iframe'
+let ytPlayer = null;
+let ytApiReady = false;
+let ytApiLoading = false;
+let currentPlayingVideoId = null;
+let currentVocalMode = 'guide';
+
+function loadYouTubeIframeAPI() {
+    if (ytApiReady || ytApiLoading) return;
+    ytApiLoading = true;
+    const tag = document.createElement('script');
+    tag.src = 'https://www.youtube.com/iframe_api';
+    document.head.appendChild(tag);
+}
+
+window.onYouTubeIframeAPIReady = function () {
+    ytApiReady = true;
+    if (activePlayerMode === 'iframe' && currentPlayingVideoId) {
+        startIframeFallback(currentPlayingVideoId);
+    }
+};
+
+function startIframeFallback(videoId) {
+    activePlayerMode = 'iframe';
+    currentPlayingVideoId = videoId;
+    player.pause();
+    player.removeAttribute('src');
+    player.style.display = 'none';
+    const ytContainer = document.getElementById('yt-iframe-container');
+    if (ytContainer) ytContainer.style.display = 'block';
+    const compatBadge = document.getElementById('compat-mode-badge');
+    if (compatBadge) compatBadge.style.display = 'flex';
+
+    if (!window.YT || !window.YT.Player) {
+        loadYouTubeIframeAPI();
+        return;
+    }
+
+    const vol = Math.round((volumeSlider ? parseFloat(volumeSlider.value) : 1) * 100);
+    if (ytPlayer && typeof ytPlayer.loadVideoById === 'function') {
+        ytPlayer.setVolume(vol);
+        ytPlayer.loadVideoById(videoId);
+    } else {
+        ytPlayer = new YT.Player('yt-player', {
+            width: '100%',
+            height: '100%',
+            videoId: videoId,
+            playerVars: {
+                autoplay: 1,
+                controls: 1,
+                rel: 0,
+                playsinline: 1,
+            },
+            events: {
+                onReady: (e) => {
+                    e.target.setVolume(vol);
+                    e.target.playVideo();
+                },
+                onStateChange: (e) => {
+                    if (e.data === YT.PlayerState.ENDED) {
+                        playNext();
+                    }
+                    broadcastP2PState();
+                },
+            },
+        });
+    }
+    broadcastP2PState();
+}
+
+function stopAllPlayers() {
+    player.pause();
+    player.removeAttribute('src');
+    player.load();
+    player.style.display = 'block';
+    const ytContainer = document.getElementById('yt-iframe-container');
+    if (ytContainer) ytContainer.style.display = 'none';
+    const compatBadge = document.getElementById('compat-mode-badge');
+    if (compatBadge) compatBadge.style.display = 'none';
+    if (ytPlayer && typeof ytPlayer.stopVideo === 'function') {
+        try { ytPlayer.stopVideo(); } catch (e) {}
+    }
+}
+
+function togglePlayPauseAll() {
+    if (activePlayerMode === 'iframe' && ytPlayer && typeof ytPlayer.getPlayerState === 'function') {
+        const state = ytPlayer.getPlayerState();
+        if (state === YT.PlayerState.PLAYING) ytPlayer.pauseVideo();
+        else ytPlayer.playVideo();
+    } else {
+        if (player.paused) player.play().catch(() => {});
+        else player.pause();
+    }
+    broadcastP2PState();
+}
+
+function setVolumeAll(level) {
+    const num = Math.max(0, Math.min(1, parseFloat(level) || 0));
+    player.volume = num;
+    if (ytPlayer && typeof ytPlayer.setVolume === 'function') {
+        try { ytPlayer.setVolume(Math.round(num * 100)); } catch (e) {}
+    }
+    if (volumeSlider) volumeSlider.value = num;
+}
+
+function seekByAll(delta) {
+    if (activePlayerMode === 'iframe' && ytPlayer && typeof ytPlayer.getCurrentTime === 'function') {
+        const target = Math.max(0, ytPlayer.getCurrentTime() + delta);
+        ytPlayer.seekTo(target, true);
+    } else {
+        player.currentTime = Math.max(0, player.currentTime + delta);
+    }
+}
+
+function seekToAll(time) {
+    const t = Math.max(0, parseFloat(time) || 0);
+    if (activePlayerMode === 'iframe' && ytPlayer && typeof ytPlayer.seekTo === 'function') {
+        ytPlayer.seekTo(t, true);
+    } else {
+        player.currentTime = t;
+    }
+}
+
+function getStatusObject() {
+    let curTime = player.currentTime || 0;
+    let dur = player.duration || 0;
+    let isPlaying = !player.paused;
+    if (activePlayerMode === 'iframe' && ytPlayer && typeof ytPlayer.getCurrentTime === 'function') {
+        try {
+            curTime = ytPlayer.getCurrentTime() || 0;
+            dur = ytPlayer.getDuration() || 0;
+            isPlaying = ytPlayer.getPlayerState() === YT.PlayerState.PLAYING;
+        } catch (e) {}
+    }
+    return {
+        currentTime: curTime,
+        duration: dur,
+        volume: player.volume,
+        isPlaying: isPlaying,
+        title: (currentIndex >= 0 && playlist[currentIndex]) ? playlist[currentIndex].title : '尚未播放歌曲',
+        thumbnail: (currentIndex >= 0 && playlist[currentIndex]) ? playlist[currentIndex].thumbnail : '',
+        playbackMode: playbackMode,
+        pitchShift: typeof currentPitchShift !== 'undefined' ? currentPitchShift : 0,
+        vocalMode: currentVocalMode,
+        playerMode: activePlayerMode,
+        echoEnabled: isEchoEnabled,
+        autoplayIdle: isAutoplayIdle,
+    };
+}
+
+// --- 遠端遙控動作實作 (供 P2P 遙控器呼叫) ---
+function js_add_to_playlist(item) {
+    addToPlaylist(item, { skipDuplicateConfirm: true });
+    switchTab('playlist-tab');
+    broadcastP2PState();
+}
+
+function js_insert_next(index) {
+    insertNextSong(index);
+    broadcastP2PState();
+}
+
+function js_add_song_next(item) {
+    addToPlaylist(item, { insertNext: true, skipDuplicateConfirm: true });
+    switchTab('playlist-tab');
+    broadcastP2PState();
+}
+
+function js_get_playlist() {
+    return {
+        playlist: playlist,
+        currentIndex: currentIndex,
+    };
+}
+
+function js_play_index(index) {
+    playSong(index);
+    broadcastP2PState();
+}
+
+function js_reorder_playlist(fromIdx, toIdx) {
+    if (fromIdx === toIdx) return;
+    const item = playlist.splice(fromIdx, 1)[0];
+    playlist.splice(toIdx, 0, item);
+
+    if (currentIndex === fromIdx) {
+        currentIndex = toIdx;
+    } else if (currentIndex > fromIdx && currentIndex <= toIdx) {
+        currentIndex--;
+    } else if (currentIndex < fromIdx && currentIndex >= toIdx) {
+        currentIndex++;
+    }
+
+    renderPlaylist();
+    updateNextSongPrompt();
+    broadcastP2PState();
+}
+
+function js_delete_from_playlist(index) {
+    removeFromPlaylist(index);
+    broadcastP2PState();
+}
+
+function js_toggle_play_pause() {
+    togglePlayPauseAll();
+}
+
+function js_skip_song() {
+    playNext();
+    broadcastP2PState();
+}
+
+function js_update_pitch(delta) {
+    updatePitchShift(delta);
+    broadcastP2PState();
+}
+
+function js_reset_pitch() {
+    currentPitchShift = 0;
+    applyPitchShift();
+    saveSongKeyPreference();
+    broadcastP2PState();
+}
+
+function js_set_vocal_mode(mode) {
+    currentVocalMode = mode;
+    try { initAudio(); } catch (e) { }
+    const isSinging = (mode === 'singing');
+    updateModeUI(isSinging);
+
+    if (!audioCtx) return;
+
+    if (isSinging) {
+        dryGain.gain.setTargetAtTime(0, audioCtx.currentTime, 0.1);
+        wetGain.gain.setTargetAtTime(1, audioCtx.currentTime, 0.1);
+    } else {
+        dryGain.gain.setTargetAtTime(1, audioCtx.currentTime, 0.1);
+        wetGain.gain.setTargetAtTime(0, audioCtx.currentTime, 0.1);
+    }
+    broadcastP2PState();
+}
+
+function js_set_volume(level) {
+    setVolumeAll(level);
+    broadcastP2PState();
+}
+
+function js_toggle_fullscreen() {
+    const wrapper = document.getElementById('video-wrapper');
+    if (!wrapper) return;
+
+    const isPseudoNow = wrapper.classList.toggle('pseudo-fullscreen');
+    const widget = document.getElementById('mobile-remote-widget');
+    const mascotEl = document.getElementById('floating-mascot');
+    if (isPseudoNow) {
+        if (widget) widget.style.display = 'none';
+        if (mascotEl) mascotEl.style.display = 'none';
+    } else {
+        if (widget) widget.style.display = 'block';
+        if (mascotEl) mascotEl.style.display = 'block';
+    }
+
+    try {
+        if (isPseudoNow && !document.fullscreenElement) {
+            wrapper.requestFullscreen().catch(() => {});
+        } else if (!isPseudoNow && document.fullscreenElement) {
+            document.exitFullscreen().catch(() => {});
+        }
+    } catch (e) {
+        console.warn("Fullscreen API interaction failed:", e);
+    }
+}
+
+function js_toggle_performance_fx() {
+    const wrapper = document.getElementById('video-wrapper');
+    if (wrapper) {
+        wrapper.classList.toggle('performance-fx');
+    }
+}
+
+function js_get_status() {
+    return getStatusObject();
+}
+
+function js_seek(delta) {
+    seekByAll(delta);
+}
+
+function js_seek_to(time) {
+    seekToAll(time);
+}
+
+function js_toggle_qr() {
+    if (mobilePopup) {
+        mobilePopup.classList.toggle('active');
+        mobilePopup.classList.remove('minimized');
+    }
+}
+
+// --- P2P WebRTC 主機端 (PeerJS，支援跨網域/跨網路遠端點歌與遙控) ---
+let hostPeer = null;
+let p2pRoomCode = '';
+const p2pConnections = new Set();
+
+function generateRoomCode() {
+    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    let code = '';
+    for (let i = 0; i < 6; i++) {
+        code += chars.charAt(Math.floor(Math.random() * chars.length));
+    }
+    return code;
+}
+
+function updateP2PStatusUI(text, color = '#03dac6') {
+    const badge = document.getElementById('p2p-status-badge');
+    if (badge) {
+        badge.innerText = text;
+        badge.style.color = color;
+    }
+}
+
+function updateRoomUI(baseOrigin) {
+    const codeEl = document.getElementById('p2p-room-code');
+    if (codeEl) codeEl.innerText = p2pRoomCode;
+
+    let origin = baseOrigin || location.origin;
+    let basePath = location.pathname.replace(/[^/]*$/, '');
+    if (location.protocol === 'file:') {
+        origin = '';
+    }
+    const mobileUrl = origin
+        ? `${origin}${basePath}mobile.html?room=${p2pRoomCode}`
+        : `mobile.html?room=${p2pRoomCode}`;
+
+    if (mobileUrlLink) {
+        mobileUrlLink.innerText = mobileUrl;
+        mobileUrlLink.href = mobileUrl;
+    }
+    if (qrcodeImg && origin) {
+        qrcodeImg.src = `https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=${encodeURIComponent(mobileUrl)}`;
+    }
+}
+
+function broadcastP2PState() {
+    if (p2pConnections.size === 0) return;
+    const payload = {
+        type: 'state_sync',
+        playlist: playlist,
+        currentIndex: currentIndex,
+        status: getStatusObject(),
+    };
+    p2pConnections.forEach((conn) => {
+        if (conn.open) {
+            try { conn.send(payload); } catch (e) {}
+        }
+    });
+}
+
+async function handleP2PMessage(conn, msg) {
+    if (!msg || !msg.type) return;
+
+    switch (msg.type) {
+        case 'auth': {
+            const savedPass = localStorage.getItem('karaoke_admin_pass') || '';
+            const ok = (savedPass === '' || msg.pwd === savedPass);
+            if (ok) conn._isAdmin = true;
+            conn.send({
+                type: 'auth_result',
+                ok: ok,
+                needPassword: savedPass !== '',
+            });
+            break;
+        }
+        case 'get_state':
+        case 'get_playlist':
+        case 'get_status': {
+            conn.send({
+                type: 'state_sync',
+                playlist: playlist,
+                currentIndex: currentIndex,
+                status: getStatusObject(),
+            });
+            break;
+        }
+        case 'search': {
+            try {
+                const query = (msg.query || '').trim();
+                let results = [];
+                if (YouTubeClient.extractYouTubeId(query)) {
+                    const info = await YouTubeClient.getVideoInfo(query);
+                    if (info) results = [info];
+                } else {
+                    results = await YouTubeClient.searchYouTube(query, msg.count || 20);
+                }
+                conn.send({ type: 'search_result', reqId: msg.reqId, results });
+            } catch (e) {
+                conn.send({ type: 'search_result', reqId: msg.reqId, results: [], error: e.message });
+            }
+            break;
+        }
+        case 'add_song': {
+            if (msg.item) js_add_to_playlist(msg.item);
+            break;
+        }
+        case 'add_song_next': {
+            if (msg.item) js_add_song_next(msg.item);
+            break;
+        }
+        case 'insert_next': {
+            if (typeof msg.index === 'number') js_insert_next(msg.index);
+            break;
+        }
+        case 'danmaku': {
+            spawnDanmaku(msg.text || '', msg.icon || 'fas fa-bolt', msg.color || '#bb86fc');
+            break;
+        }
+        case 'toggle_echo': {
+            toggleEchoMode();
+            break;
+        }
+        case 'toggle_autoplay_idle': {
+            toggleAutoplayIdle();
+            break;
+        }
+        case 'play_index': {
+            if (typeof msg.index === 'number') js_play_index(msg.index);
+            break;
+        }
+        case 'reorder': {
+            if (typeof msg.from === 'number' && typeof msg.to === 'number') {
+                js_reorder_playlist(msg.from, msg.to);
+            }
+            break;
+        }
+        case 'delete': {
+            if (typeof msg.index === 'number') js_delete_from_playlist(msg.index);
+            break;
+        }
+        case 'play_pause':
+            js_toggle_play_pause();
+            break;
+        case 'skip':
+            js_skip_song();
+            break;
+        case 'update_pitch':
+            js_update_pitch(Number(msg.delta) || 0);
+            break;
+        case 'reset_pitch':
+            js_reset_pitch();
+            break;
+        case 'set_vocal_mode':
+            if (msg.mode === 'guide' || msg.mode === 'singing') js_set_vocal_mode(msg.mode);
+            break;
+        case 'set_volume':
+            js_set_volume(msg.level);
+            break;
+        case 'toggle_fullscreen':
+            js_toggle_fullscreen();
+            break;
+        case 'toggle_fx':
+            js_toggle_performance_fx();
+            break;
+        case 'toggle_qr':
+            js_toggle_qr();
+            break;
+        case 'set_playback_mode':
+            if (msg.mode) js_set_playback_mode(msg.mode);
+            break;
+        case 'seek':
+            js_seek(Number(msg.delta) || 0);
+            break;
+        case 'seek_to':
+            js_seek_to(Number(msg.time) || 0);
+            break;
+    }
+}
+
+async function initP2PHost(forceNewRoom = false) {
+    if (typeof Peer === 'undefined') {
+        updateP2PStatusUI('遠端服務未載入', '#cf6679');
+        return;
+    }
+
+    if (forceNewRoom || !sessionStorage.getItem('karaoke_room_code')) {
+        p2pRoomCode = generateRoomCode();
+        sessionStorage.setItem('karaoke_room_code', p2pRoomCode);
+    } else {
+        p2pRoomCode = sessionStorage.getItem('karaoke_room_code');
+    }
+
+    let baseOrigin = location.origin;
+    // 若在本機 localhost 且有後端，嘗試取得區網 IP 方便手機掃碼
+    if ((location.hostname === 'localhost' || location.hostname === '127.0.0.1') && await YouTubeClient.checkBackend()) {
+        try {
+            const res = await fetch('/api/local_ip');
+            if (res.ok) {
+                const data = await res.json();
+                if (data.ip && data.ip !== '127.0.0.1') {
+                    baseOrigin = `${location.protocol}//${data.ip}${location.port ? ':' + location.port : ''}`;
+                }
+            }
+        } catch (e) {}
+    }
+
+    updateRoomUI(baseOrigin);
+    updateP2PStatusUI('連線中...', '#ffb74d');
+
+    if (hostPeer) {
+        try { hostPeer.destroy(); } catch (e) {}
+        p2pConnections.clear();
+    }
+
+    const peerId = `karaoke-shen-room-${p2pRoomCode}`;
+    hostPeer = new Peer(peerId, {
+        debug: 1,
+        config: {
+            iceServers: [
+                { urls: 'stun:stun.l.google.com:19302' },
+                { urls: 'stun:stun1.l.google.com:19302' },
+            ],
+        },
+    });
+
+    hostPeer.on('open', () => {
+        updateP2PStatusUI('待命中 (0 台)', '#03dac6');
+    });
+
+    hostPeer.on('connection', (conn) => {
+        p2pConnections.add(conn);
+        updateP2PStatusUI(`已連線 (${p2pConnections.size} 台)`, '#03dac6');
+
+        conn.on('open', () => {
+            conn.send({
+                type: 'state_sync',
+                playlist: playlist,
+                currentIndex: currentIndex,
+                status: getStatusObject(),
+            });
+        });
+
+        conn.on('data', (data) => handleP2PMessage(conn, data));
+
+        conn.on('close', () => {
+            p2pConnections.delete(conn);
+            updateP2PStatusUI(
+                p2pConnections.size > 0 ? `已連線 (${p2pConnections.size} 台)` : '待命中 (0 台)',
+                '#03dac6'
+            );
+        });
+    });
+
+    hostPeer.on('error', (err) => {
+        console.warn('P2P Host error:', err);
+        if (err && err.type === 'unavailable-id') {
+            initP2PHost(true);
+        } else {
+            updateP2PStatusUI('連線重試中', '#cf6679');
+        }
+    });
+
+    hostPeer.on('disconnected', () => {
+        if (hostPeer && !hostPeer.destroyed) {
+            try { hostPeer.reconnect(); } catch (e) {}
+        }
+    });
+}
+
+// 有手機連線時每 1.5 秒推播播放進度
+setInterval(() => {
+    if (p2pConnections.size > 0) broadcastP2PState();
+}, 1500);
+
+const refreshRoomBtn = document.getElementById('refresh-room-btn');
+if (refreshRoomBtn) {
+    refreshRoomBtn.addEventListener('click', () => initP2PHost(true));
+}
+
+initP2PHost();
+
+// Mobile Widget Logic
+if (mobileFab) {
+    mobileFab.addEventListener('click', () => {
+        // If already active and NOT minimized, we can either minimize or close.
+        // The user specifically asked to "收" (close/collapse) by clicking the ball.
+        if (mobilePopup.classList.contains('active')) {
+            mobilePopup.classList.remove('active');
+        } else {
+            mobilePopup.classList.add('active');
+            mobilePopup.classList.remove('minimized');
+        }
+    });
+}
+
+if (closeMobilePopup) {
+    closeMobilePopup.addEventListener('click', (e) => {
+        e.stopPropagation();
+        mobilePopup.classList.remove('active');
+    });
+}
+
+if (copyMobileBtn) {
+    copyMobileBtn.addEventListener('click', () => {
+        const url = mobileUrlLink.innerText;
+        navigator.clipboard.writeText(url).then(() => {
+            const originalIcon = copyMobileBtn.innerHTML;
+            copyMobileBtn.innerHTML = '<i class="fas fa-check" style="color: var(--secondary-color)"></i>';
+            setTimeout(() => {
+                copyMobileBtn.innerHTML = originalIcon;
+            }, 2000);
+        });
+    });
+}
+
+function switchTab(tabId) {
+    const btn = document.querySelector(`.tab-btn[data-tab="${tabId}"]`);
+    if (btn) btn.click();
+}
+
+function saveFavorites() {
+    localStorage.setItem('karaoke_favorites', JSON.stringify(favorites));
+}
+
+function saveHistory() {
+    localStorage.setItem('karaoke_history', JSON.stringify(history));
+}
+
+function addToHistory(item) {
+    // Remove if already exists (to move to top)
+    history = history.filter(i => i.id !== item.id);
+    history.unshift(item);
+    if (history.length > 100) history.pop(); // Keep last 100
+    saveHistory();
+}
+
+function toggleFavorite(item, e) {
+    if (e) e.stopPropagation();
+    const index = favorites.findIndex(f => f.id === item.id);
+    if (index === -1) {
+        favorites.push(item);
+    } else {
+        favorites.splice(index, 1);
+    }
+    saveFavorites();
+    renderPlaylist();
+    renderFavorites();
+    // Update any icons in search results too if they are visible
+    updateFavoriteIcons();
+}
+
+function updateFavoriteIcons() {
+    const allFavBtns = document.querySelectorAll('.fav-btn');
+    allFavBtns.forEach(btn => {
+        const id = btn.getAttribute('data-id');
+        const isFav = favorites.some(f => f.id === id);
+        if (isFav) {
+            btn.classList.add('active');
+            btn.innerHTML = '<i class="fas fa-heart"></i>';
+        } else {
+            btn.classList.remove('active');
+            btn.innerHTML = '<i class="far fa-heart"></i>';
+        }
+    });
+}
+
+function logDebug(msg) {
+    // Only console log now that the debug UI is removed
+    console.log(`[DEBUG] ${msg}`);
+}
+
+// Web Audio API Context
+let audioCtx;
+let source;
+let pitchShifter;
+let directGain;
+let pitchGain;
+let audioBus;
+let currentPitchShift = 0;
+let splitter;
+let merger;
+let leftGain;
+let rightGain;
+let inverter;
+let dryGain; // Original audio gain
+let wetGain; // Processed audio gain
+
+async function initAudio() {
+    if (audioCtx) {
+        if (audioCtx.state === 'suspended') {
+            await audioCtx.resume();
+            console.log("AudioContext resumed");
+        }
+        return;
+    }
+
+    console.log("Initializing audio system...");
+    try {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        source = audioCtx.createMediaElementSource(player);
+
+        if (typeof Jungle === 'undefined') {
+            console.error("Jungle class is not defined!");
+            return;
+        }
+
+        pitchShifter = new Jungle(audioCtx);
+
+        directGain = audioCtx.createGain();
+        pitchGain = audioCtx.createGain();
+        audioBus = audioCtx.createGain();
+
+        dryGain = audioCtx.createGain();
+        wetGain = audioCtx.createGain();
+
+        dryGain.gain.value = 1;
+        wetGain.gain.value = 0;
+
+        // Bypass routing (for original pitch: 100% pristine studio sound, 0 distortion)
+        source.connect(directGain);
+        directGain.connect(audioBus);
+
+        // Pitch shift routing (active when pitch != 0)
+        source.connect(pitchShifter.input);
+        pitchShifter.output.connect(pitchGain);
+        pitchGain.connect(audioBus);
+
+        // Guide Mode: normal stereo output
+        audioBus.connect(dryGain);
+        dryGain.connect(audioCtx.destination);
+
+        // Singing Mode: center channel vocal cancellation
+        splitter = audioCtx.createChannelSplitter(2);
+        merger = audioCtx.createChannelMerger(2);
+        inverter = audioCtx.createGain();
+        inverter.gain.value = -1;
+
+        audioBus.connect(splitter);
+        splitter.connect(merger, 0, 0);
+        splitter.connect(inverter, 1);
+        inverter.connect(merger, 0, 0);
+        splitter.connect(merger, 0, 1);
+        inverter.connect(merger, 0, 1);
+
+        const boost = audioCtx.createGain();
+        boost.gain.value = 1.5;
+        merger.connect(boost);
+        boost.connect(wetGain);
+        wetGain.connect(audioCtx.destination);
+
+        // Apply pitch shift gain states
+        applyPitchShift();
+
+        if (audioCtx.state === 'suspended') await audioCtx.resume();
+        console.log("Audio system initialized successfully");
+    } catch (err) {
+        console.error("Audio init error:", err);
+    }
+}
+
+searchBtn.addEventListener('click', async () => {
+    const query = searchInput.value.trim();
+    if (!query) return;
+
+    lastSearchQuery = query;
+    searchResultsOffset = 0;
+    loader.style.display = 'block';
+    searchBtn.disabled = true;
+
+    try {
+        if (YouTubeClient.extractYouTubeId(query)) {
+            // Direct URL or Video ID
+            const videoInfo = await YouTubeClient.getVideoInfo(query);
+            if (videoInfo) {
+                addToPlaylist(videoInfo);
+                searchInput.value = '';
+                switchTab('playlist-tab');
+                broadcastP2PState();
+            } else {
+                alert('無法獲取影片資訊，請檢查網址是否正確。');
+            }
+        } else {
+            // Search keyword
+            const results = await YouTubeClient.searchYouTube(query, 20);
+            if (results && results.length > 0) {
+                displayResults(results);
+                switchTab('search-tab');
+            } else {
+                alert('找不到相關結果（若公開搜尋節點忙碌，可直接貼上 YouTube 網址點歌）。');
+            }
+        }
+    } catch (err) {
+        console.error('Search error:', err);
+        alert('搜尋發生系統錯誤：' + err.message);
+    } finally {
+        loader.style.display = 'none';
+        searchBtn.disabled = false;
+    }
+});
+
+loadMoreBtn.addEventListener('click', async () => {
+    if (!lastSearchQuery) return;
+
+    searchResultsOffset += 20;
+    loader.style.display = 'block';
+    loadMoreBtn.disabled = true;
+
+    try {
+        const results = await YouTubeClient.searchYouTube(lastSearchQuery, searchResultsOffset + 20);
+        if (results && results.length > searchResultsOffset) {
+            displayResults(results, true); // true means append
+        } else {
+            alert('沒有更多結果了。');
+            loadMoreContainer.style.display = 'none';
+        }
+    } catch (err) {
+        console.error('Load more error:', err);
+    } finally {
+        loader.style.display = 'none';
+        loadMoreBtn.disabled = false;
+    }
+});
+
+function displayResults(results, append = false) {
+    if (!append) resultsGrid.innerHTML = '';
+
+    results.forEach(item => {
+        const isFav = favorites.some(f => f.id === item.id);
+        const card = document.createElement('div');
+        card.className = 'result-card fade-in';
+        card.innerHTML = `
+            <img src="${item.thumbnail}" alt="${item.title}">
+            <div class="info">
+                <div class="title">${item.title}</div>
+            </div>
+            <div class="fav-btn ${isFav ? 'active' : ''}" data-id="${item.id}">
+                <i class="${isFav ? 'fas' : 'far'} fa-heart"></i>
+            </div>
+        `;
+
+        card.onclick = (e) => {
+            if (e.target.closest('.fav-btn')) return;
+            addToPlaylist(item);
+        };
+
+        card.querySelector('.fav-btn').onclick = (e) => {
+            toggleFavorite(item, e);
+        };
+
+        resultsGrid.appendChild(card);
+    });
+
+    // Show load more if needed
+    if (results.length >= 20) {
+        loadMoreContainer.style.display = 'block';
+    } else {
+        loadMoreContainer.style.display = 'none';
+    }
+}
+
+// Volume control
+volumeSlider.addEventListener('input', (e) => {
+    setVolumeAll(e.target.value);
+});
+
+// Skip button
+skipBtn.addEventListener('click', () => {
+    playNext();
+});
+
+// Key change controls
+keyDownBtn.addEventListener('click', () => {
+    updatePitchShift(-1);
+});
+
+keyUpBtn.addEventListener('click', () => {
+    updatePitchShift(1);
+});
+
+keyResetBtn.addEventListener('click', () => {
+    currentPitchShift = 0;
+    applyPitchShift();
+});
+
+function updatePitchShift(delta) {
+    try { initAudio(); } catch (e) { }
+    currentPitchShift = Math.max(-12, Math.min(12, currentPitchShift + delta));
+    applyPitchShift();
+}
+
+function applyPitchShift() {
+    if (audioCtx && directGain && pitchGain) {
+        if (currentPitchShift === 0) {
+            // Pure original bypass: 100% studio quality, 0 distortion
+            directGain.gain.setValueAtTime(1, audioCtx.currentTime);
+            pitchGain.gain.setValueAtTime(0, audioCtx.currentTime);
+        } else {
+            // Pitch shift mode
+            directGain.gain.setValueAtTime(0, audioCtx.currentTime);
+            pitchGain.gain.setValueAtTime(1, audioCtx.currentTime);
+            if (pitchShifter) {
+                pitchShifter.setPitchOffset(-currentPitchShift / 12);
+            }
+        }
+    } else if (pitchShifter) {
+        pitchShifter.setPitchOffset(-currentPitchShift / 12);
+    }
+
+    // Update text display
+    if (currentPitchShift === 0) {
+        keyDisplay.innerText = '原調';
+        keyDisplay.style.color = '#fff';
+        keyDisplay.style.textShadow = '0 0 10px rgba(187, 134, 252, 0.8)';
+    } else if (currentPitchShift > 0) {
+        keyDisplay.innerText = `♯ ${currentPitchShift}`;
+        keyDisplay.style.color = '#fff';
+        keyDisplay.style.textShadow = '0 0 10px rgba(187, 134, 252, 0.8)';
+    } else {
+        keyDisplay.innerText = `♭ ${Math.abs(currentPitchShift)}`;
+        keyDisplay.style.color = '#fff';
+        keyDisplay.style.textShadow = '0 0 10px rgba(187, 134, 252, 0.8)';
+    }
+
+    // Update visual scale (assuming 11 dots, index 5 is center)
+    const dots = document.querySelectorAll('.scale-dot');
+    dots.forEach((dot, idx) => {
+        dot.classList.remove('active');
+        // If currentPitchShift > 0 (升), visual should move to the side of the 升 button (Left in our new layout)
+        // If currentPitchShift < 0 (降), visual should move to the side of the 降 button (Right in our new layout)
+        // Our layout is: [升] [Display] [降]
+        // So 升 is Left (idx < 5), 降 is Right (idx > 5)
+        // Offset: -currentPitchShift because 升 (positive) is Left (negative index offset from center)
+        const visualOffset = Math.max(-5, Math.min(5, -currentPitchShift));
+        if (idx === 5 + visualOffset) {
+            dot.classList.add('active');
+        }
+    });
+}
+
+// Clear playlist
+clearPlaylistBtn.addEventListener('click', () => {
+    if (confirm('確定要清空待播清單嗎？')) {
+        playlist = [];
+        currentIndex = -1;
+        stopAllPlayers();
+        nowPlayingTitle.innerText = '尚未播放歌曲';
+        renderPlaylist();
+        broadcastP2PState();
+    }
+});
+
+// Keyboard shortcuts
+document.addEventListener('keydown', (e) => {
+    // Prevent shortcuts when typing in search input
+    if (document.activeElement === searchInput) return;
+
+    switch (e.code) {
+        case 'Space':
+            e.preventDefault();
+            togglePlayPauseAll();
+            break;
+        case 'ArrowRight':
+            seekByAll(5);
+            break;
+        case 'ArrowLeft':
+            seekByAll(-5);
+            break;
+        case 'KeyN':
+            if (e.ctrlKey) playNext();
+            break;
+    }
+});
+
+function addToPlaylist(item) {
+    playlist.push({ ...item });
+    renderPlaylist();
+    updateNextSongPrompt();
+    showToast(item);
+    if (currentIndex === -1) {
+        playSong(0);
+    }
+}
+
+function showToast(item) {
+    const container = document.getElementById('toast-container');
+    if (!container) return;
+
+    const toast = document.createElement('div');
+    toast.className = 'toast-notification';
+    toast.innerHTML = `
+        <img src="${item.thumbnail}" class="thumb">
+        <div class="content">
+            <div class="status">已加入待播清單</div>
+            <div class="song-title">${item.title}</div>
+        </div>
+        <div class="icon">
+            <i class="fas fa-check-circle"></i>
+        </div>
+    `;
+
+    container.appendChild(toast);
+
+    // Auto remove after 4 seconds
+    setTimeout(() => {
+        toast.classList.add('hide');
+        setTimeout(() => toast.remove(), 500);
+    }, 4000);
+}
+
+function updateNextSongPrompt() {
+    if (currentIndex + 1 < playlist.length) {
+        nextSongText.innerText = `下一首：${playlist[currentIndex + 1].title}`;
+    } else {
+        nextSongText.innerText = '下一首：尚未預約';
+    }
+}
+
+function renderPlaylist() {
+    if (playlist.length === 0) {
+        playlistItems.innerHTML = '<p style="text-align: center; color: rgba(255,255,255,0.3); padding-top: 20px;">目前沒有待播歌曲</p>';
+        updateNextSongPrompt();
+        return;
+    }
+
+    playlistItems.innerHTML = '';
+    playlist.forEach((item, index) => {
+        const isFav = favorites.some(f => f.id === item.id);
+        const div = document.createElement('div');
+        div.className = `playlist-item ${index === currentIndex ? 'active' : ''}`;
+        div.id = `playlist-item-${index}`;
+        div.setAttribute('draggable', 'true');
+        div.setAttribute('data-index', index);
+
+        div.innerHTML = `
+            <img src="${item.thumbnail}" alt="${item.title}" draggable="false">
+            <div class="info">
+                <div class="title">${item.title}</div>
+            </div>
+            <div class="delete-btn" title="從清單移除">
+                <i class="fas fa-times"></i>
+            </div>
+            <div class="fav-btn ${isFav ? 'active' : ''}" style="margin-right: 35px;" data-id="${item.id}">
+                <i class="${isFav ? 'fas' : 'far'} fa-heart"></i>
+            </div>
+        `;
+
+        // Click to play
+        div.addEventListener('click', (e) => {
+            if (e.target.closest('.delete-btn') || e.target.closest('.fav-btn')) return;
+            playSong(index);
+        });
+
+        // Individual deletion
+        const deleteBtn = div.querySelector('.delete-btn');
+        deleteBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            removeFromPlaylist(index);
+        });
+
+        const favBtn = div.querySelector('.fav-btn');
+        favBtn.addEventListener('click', (e) => {
+            toggleFavorite(item, e);
+        });
+
+        // Drag events
+        div.addEventListener('dragstart', handleDragStart);
+        div.addEventListener('dragover', handleDragOver);
+        div.addEventListener('drop', handleDrop);
+        div.addEventListener('dragend', handleDragEnd);
+
+        playlistItems.appendChild(div);
+    });
+
+    // Auto scroll to active item
+    if (currentIndex !== -1) {
+        const activeItem = document.getElementById(`playlist-item-${currentIndex}`);
+        if (activeItem) {
+            activeItem.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+    }
+}
+
+let draggedItemIndex = null;
+
+function handleDragStart(e) {
+    draggedItemIndex = parseInt(this.getAttribute('data-index'));
+    this.classList.add('dragging');
+    e.dataTransfer.effectAllowed = 'move';
+}
+
+function handleDragOver(e) {
+    e.preventDefault();
+    e.dataTransfer.dropEffect = 'move';
+}
+
+function handleDrop(e) {
+    e.preventDefault();
+    const targetIndex = parseInt(this.getAttribute('data-index'));
+    if (draggedItemIndex === null || draggedItemIndex === targetIndex) return;
+
+    // Move item in array
+    const item = playlist.splice(draggedItemIndex, 1)[0];
+    playlist.splice(targetIndex, 0, item);
+
+    // Update currentIndex if it was moved
+    if (currentIndex === draggedItemIndex) {
+        currentIndex = targetIndex;
+    } else if (currentIndex > draggedItemIndex && currentIndex <= targetIndex) {
+        currentIndex--;
+    } else if (currentIndex < draggedItemIndex && currentIndex >= targetIndex) {
+        currentIndex++;
+    }
+
+    renderPlaylist();
+}
+
+function handleDragEnd() {
+    this.classList.remove('dragging');
+    draggedItemIndex = null;
+}
+
+function removeFromPlaylist(index) {
+    const isPlaying = (index === currentIndex);
+    playlist.splice(index, 1);
+
+    if (playlist.length === 0) {
+        currentIndex = -1;
+        stopAllPlayers();
+        nowPlayingTitle.innerText = '尚未播放歌曲';
+    } else {
+        if (isPlaying) {
+            // If we deleted the playing song, play the same index (now next song)
+            playSong(Math.min(index, playlist.length - 1));
+        } else if (index < currentIndex) {
+            // If we deleted a song before current, shift index
+            currentIndex--;
+        }
+    }
+    renderPlaylist();
+    updateNextSongPrompt();
+}
+
+async function playSong(index) {
+    if (index < 0 || index >= playlist.length) return;
+
+    const thisRequestId = ++playRequestId;
+    currentIndex = index;
+    const item = playlist[index];
+    nowPlayingTitle.innerText = `正在播放：${item.title}`;
+    renderPlaylist();
+    updateNextSongPrompt();
+    addToHistory(item);
+
+    // Reset player state completely
+    stopAllPlayers();
+    currentPlayingVideoId = item.id;
+    activePlayerMode = 'video';
+
+    logDebug(`正在解析歌曲: ${item.title}`);
+
+    try {
+        const stream = await YouTubeClient.resolveStream(item.id);
+        if (thisRequestId !== playRequestId) return; // Ignore if another song was requested while resolving
+
+        if (stream.mode === 'iframe') {
+            logDebug(`純網頁相容模式：使用 YouTube IFrame 播放`);
+            startIframeFallback(item.id);
+            return;
+        }
+
+        const streamUrl = stream.url;
+        logDebug(`取得串流網址: ${streamUrl.substring(0, 50)}...`);
+
+        player.src = streamUrl;
+
+        if (audioCtx && audioCtx.state === 'suspended') {
+            audioCtx.resume();
+        }
+
+        await player.play().catch(e => {
+            if (e.name === 'AbortError') {
+                logDebug(`播放被中止 (AbortError) - 可能有新的載入請求，忽略此錯誤。`);
+                return;
+            }
+            logDebug(`Video 播放啟動失敗，切換至 YouTube IFrame 備援: ${e.name}`);
+            startIframeFallback(item.id);
+        });
+
+        broadcastP2PState();
+        logDebug(`開始成功播放`);
+
+    } catch (err) {
+        logDebug(`解析失敗，切換至 YouTube IFrame 備援: ${err.message}`);
+        console.warn('Playback Context Fallback:', err);
+        startIframeFallback(item.id);
+    }
+}
+
+function playNext() {
+    if (playbackMode === 'repeat') {
+        playSong(currentIndex);
+    } else if (playbackMode === 'shuffle') {
+        const nextIdx = Math.floor(Math.random() * playlist.length);
+        playSong(nextIdx);
+    } else {
+        // Default loop behavior
+        if (currentIndex + 1 < playlist.length) {
+            playSong(currentIndex + 1);
+        } else {
+            // Loop back to start
+            playSong(0);
+        }
+    }
+}
+
+function togglePlaybackMode() {
+    const btn = document.getElementById('mode-toggle-btn');
+    const icon = btn.querySelector('i');
+    const text = document.getElementById('mode-text');
+
+    if (playbackMode === 'loop') {
+        playbackMode = 'repeat';
+        icon.className = 'fas fa-redo-alt';
+        text.innerText = '單曲重播';
+    } else if (playbackMode === 'repeat') {
+        playbackMode = 'shuffle';
+        icon.className = 'fas fa-random';
+        text.innerText = '隨機播放';
+    } else {
+        playbackMode = 'loop';
+        icon.className = 'fas fa-repeat';
+        text.innerText = '全曲循環';
+    }
+}
+
+const modeBtn = document.getElementById('mode-toggle-btn');
+if (modeBtn) {
+    modeBtn.addEventListener('click', togglePlaybackMode);
+}
+
+function js_set_playback_mode(mode) {
+    if (['loop', 'repeat', 'shuffle'].includes(mode)) {
+        playbackMode = mode;
+        const btn = document.getElementById('mode-toggle-btn');
+        if (!btn) return;
+        const icon = btn.querySelector('i');
+        const text = document.getElementById('mode-text');
+        
+        if (mode === 'loop') {
+            icon.className = 'fas fa-repeat';
+            text.innerText = '全曲循環';
+        } else if (mode === 'repeat') {
+            icon.className = 'fas fa-redo-alt';
+            text.innerText = '單曲重播';
+        } else if (mode === 'shuffle') {
+            icon.className = 'fas fa-random';
+            text.innerText = '隨機播放';
+        }
+    }
+}
+
+player.onended = () => {
+    playNext();
+};
+
+player.onplay = () => {
+    try {
+        initAudio();
+    } catch (e) {
+        console.warn("Web Audio Init failed (possibly CORS):", e);
+    }
+
+    // Resume context on every play due to browser policies
+    if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume().then(() => console.log("AudioContext resumed"));
+    }
+};
+
+player.onerror = () => {
+    if (!player.getAttribute('src') && !player.src) return;
+    if (activePlayerMode === 'video' && currentPlayingVideoId) {
+        logDebug('Video 串流載入失敗，自動切換為 YouTube IFrame 備援播放');
+        startIframeFallback(currentPlayingVideoId);
+    }
+};
+
+const updateModeUI = (isSinging) => {
+    if (isSinging) {
+        karaokeKnob.classList.add('active');
+        labelSinging.classList.add('active');
+        labelGuide.classList.remove('active');
+    } else {
+        karaokeKnob.classList.remove('active');
+        labelSinging.classList.remove('active');
+        labelGuide.classList.add('active');
+    }
+};
+
+karaokeKnob.addEventListener('click', () => {
+    try { initAudio(); } catch (e) { }
+    const isSinging = !karaokeKnob.classList.contains('active');
+    updateModeUI(isSinging);
+
+    if (!audioCtx) return;
+
+    if (isSinging) {
+        // Crossfade to wet (Singing Mode - No vocals)
+        dryGain.gain.setTargetAtTime(0, audioCtx.currentTime, 0.1);
+        wetGain.gain.setTargetAtTime(1, audioCtx.currentTime, 0.1);
+    } else {
+        // Crossfade back to dry (Guide Mode - With vocals)
+        dryGain.gain.setTargetAtTime(1, audioCtx.currentTime, 0.1);
+        wetGain.gain.setTargetAtTime(0, audioCtx.currentTime, 0.1);
+    }
+});
+
+function renderFavorites() {
+    if (favorites.length === 0) {
+        favoritesItems.innerHTML = '<p style="text-align: center; color: rgba(255,255,255,0.3); padding-top: 20px;">尚無收藏歌曲</p>';
+        return;
+    }
+    favoritesItems.innerHTML = '';
+    favorites.forEach(item => {
+        const div = document.createElement('div');
+        div.className = 'playlist-item';
+        div.innerHTML = `
+            <img src="${item.thumbnail}" alt="${item.title}">
+            <div class="info">
+                <div class="title">${item.title}</div>
+            </div>
+            <div class="fav-btn active" data-id="${item.id}">
+                <i class="fas fa-heart"></i>
+            </div>
+        `;
+        div.onclick = (e) => {
+            if (e.target.closest('.fav-btn')) return;
+            addToPlaylist(item);
+        };
+        div.querySelector('.fav-btn').onclick = (e) => {
+            toggleFavorite(item, e);
+        };
+        favoritesItems.appendChild(div);
+    });
+}
+
+function renderHistory() {
+    if (history.length === 0) {
+        historyItems.innerHTML = '<p style="text-align: center; color: rgba(255,255,255,0.3); padding-top: 20px;">尚無播放記錄</p>';
+        return;
+    }
+    historyItems.innerHTML = '';
+    history.forEach(item => {
+        const isFav = favorites.some(f => f.id === item.id);
+        const div = document.createElement('div');
+        div.className = 'playlist-item';
+        div.innerHTML = `
+            <img src="${item.thumbnail}" alt="${item.title}">
+            <div class="info">
+                <div class="title">${item.title}</div>
+            </div>
+            <div class="fav-btn ${isFav ? 'active' : ''}" data-id="${item.id}">
+                <i class="${isFav ? 'fas' : 'far'} fa-heart"></i>
+            </div>
+        `;
+        div.onclick = (e) => {
+            if (e.target.closest('.fav-btn')) return;
+            addToPlaylist(item);
+        };
+        div.querySelector('.fav-btn').onclick = (e) => {
+            toggleFavorite(item, e);
+        };
+        historyItems.appendChild(div);
+    });
+}
+
+// Export/Import Playlist
+const formatDateTime = () => {
+    const now = new Date();
+    const Y = now.getFullYear();
+    const M = String(now.getMonth() + 1).padStart(2, '0');
+    const D = String(now.getDate()).padStart(2, '0');
+    const h = String(now.getHours()).padStart(2, '0');
+    const m = String(now.getMinutes()).padStart(2, '0');
+    const s = String(now.getSeconds()).padStart(2, '0');
+    return `${Y}${M}${D}_${h}${m}${s}`;
+};
+
+exportBtn.addEventListener('click', () => {
+    if (playlist.length === 0) return alert('目前沒有待播歌曲可以匯出。');
+    const data = JSON.stringify(playlist, null, 2);
+    const blob = new Blob([data], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `karaoke-shen_playlist_${formatDateTime()}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+});
+
+importBtn.addEventListener('click', () => {
+    const input = document.createElement('input');
+    input.type = 'file';
+    input.accept = '.json';
+    input.onchange = (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (e) => {
+            const raw = e.target.result;
+            console.log("Raw import content:", raw);
+            try {
+                const imported = JSON.parse(raw.trim());
+                console.log("Imported data:", imported);
+                if (Array.isArray(imported)) {
+                    playlist = [...playlist, ...imported];
+                    renderPlaylist();
+                    if (currentIndex === -1 && playlist.length > 0) {
+                        playSong(0);
+                    }
+                    alert('匯入成功！已加入 ' + imported.length + ' 首歌曲。');
+                } else {
+                    throw new Error("匯入內容不是有效的清單格式（必須是陣列）");
+                }
+            } catch (err) {
+                console.error("Import error details:", err);
+                alert('匯入失敗：\n' + err.message + '\n\n這可能是檔案內容毀損或格式不相容。');
+            }
+        };
+        // Explicitly use UTF-8 just in case
+        reader.readAsText(file, 'UTF-8');
+    };
+    input.click();
+});
+
+// Mascot Drag Logic
+let isDraggingMascot = false;
+let mascotOffsetX = 0;
+let mascotOffsetY = 0;
+
+mascot.addEventListener('mousedown', (e) => {
+    // Add the class first to kill any animations/transforms
+    mascot.classList.add('dragging-mascot');
+    isDraggingMascot = true;
+
+    // Now get the rect when it's settled (no transform)
+    const rect = mascot.getBoundingClientRect();
+    mascotOffsetX = e.clientX - rect.left;
+    mascotOffsetY = e.clientY - rect.top;
+
+    // Support for higher precision
+    e.preventDefault();
+});
+
+document.addEventListener('mousemove', (e) => {
+    if (!isDraggingMascot) return;
+
+    let x = e.clientX - mascotOffsetX;
+    let y = e.clientY - mascotOffsetY;
+
+    // Bounds check within viewport
+    x = Math.max(0, Math.min(x, window.innerWidth - mascot.offsetWidth));
+    y = Math.max(0, Math.min(y, window.innerHeight - mascot.offsetHeight));
+
+    // Update position
+    mascot.style.left = x + 'px';
+    mascot.style.top = y + 'px';
+    mascot.style.bottom = 'auto';
+    mascot.style.right = 'auto';
+});
+
+document.addEventListener('mouseup', () => {
+    if (isDraggingMascot) {
+        isDraggingMascot = false;
+        mascot.classList.remove('dragging-mascot');
+    }
+});
+
+// Allow enter key to search
+searchInput.addEventListener('keypress', (e) => {
+    if (e.key === 'Enter') {
+        searchBtn.click();
+    }
+});
+
+// --- Settings UI ---
+const settingsBtn = document.getElementById('settings-btn');
+const settingsModal = document.getElementById('settings-modal');
+const closeSettings = document.getElementById('close-settings');
+const saveSettingsBtn = document.getElementById('save-settings-btn');
+const pcAdminPass = document.getElementById('pc-admin-pass');
+
+if (settingsBtn) {
+    settingsBtn.addEventListener('click', () => {
+        if (pcAdminPass) pcAdminPass.value = localStorage.getItem('karaoke_admin_pass') || '';
+        if (settingsModal) settingsModal.style.display = 'block';
+    });
+}
+
+if (closeSettings) {
+    closeSettings.addEventListener('click', () => {
+        if (settingsModal) settingsModal.style.display = 'none';
+    });
+}
+
+if (saveSettingsBtn) {
+    saveSettingsBtn.addEventListener('click', () => {
+        if (pcAdminPass) {
+            localStorage.setItem('karaoke_admin_pass', pcAdminPass.value);
+            alert('系統設定已儲存！');
+            if (settingsModal) settingsModal.style.display = 'none';
+        }
+    });
+}

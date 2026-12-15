@@ -1,0 +1,1054 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>卡拉OK神 - 手機點歌</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+    <script src="youtube_client.js"></script>
+    <style>
+        :root {
+            --primary: #bb86fc;
+            --secondary: #03dac6;
+            --bg: #121212;
+            --surface: #1e1e1e;
+            --error: #cf6679;
+        }
+
+        body {
+            background: var(--bg);
+            color: #e0e0e0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid rgba(187, 134, 252, 0.2);
+        }
+
+        .header h1 {
+            color: var(--primary);
+            font-size: 1.6rem;
+            margin: 0 0 5px 0;
+            text-shadow: 0 0 10px rgba(187, 134, 252, 0.3);
+        }
+
+        .header p {
+            color: #888;
+            font-size: 0.9rem;
+            margin: 0;
+        }
+
+        .search-box {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        input {
+            flex: 1;
+            background: var(--surface);
+            border: 1px solid #333;
+            color: white;
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 16px;
+            /* Prevent zoom on iOS */
+        }
+
+        button {
+            background: var(--primary);
+            color: #000;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 8px;
+            font-weight: bold;
+        }
+
+        .results {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .card {
+            display: flex;
+            background: var(--surface);
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+        }
+
+        .card img {
+            width: 100px;
+            height: 56px;
+            object-fit: cover;
+        }
+
+        .card .info {
+            padding: 10px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .card .title {
+            font-size: 0.9rem;
+            font-weight: 500;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            margin-bottom: 5px;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 12px;
+            margin-top: 10px;
+        }
+
+        .preview-btn {
+            background: rgba(3, 218, 198, 0.1);
+            color: var(--secondary);
+            border: 1px solid var(--secondary);
+            padding: 8px 15px;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            flex: 1;
+            text-align: center;
+        }
+
+        .add-btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            flex: 1;
+        }
+
+        .loader {
+            display: none;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--primary);
+            color: black;
+            padding: 12px 24px;
+            border-radius: 50px;
+            font-size: 1rem;
+            font-weight: bold;
+            display: none;
+            z-index: 10000;
+            box-shadow: 0 5px 20px rgba(187, 134, 252, 0.5);
+            animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .admin-login-container {
+            display: none;
+            background: var(--surface);
+            padding: 15px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            border: 1px solid #444;
+        }
+
+        .settings-btn {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: transparent;
+            color: #888;
+            padding: 5px;
+            font-size: 1.2rem;
+        }
+
+        /* Preview Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 3000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.95);
+        }
+
+        .modal-content {
+            position: relative;
+            margin: auto;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 90%;
+            max-width: 500px;
+        }
+
+        .video-container {
+            position: relative;
+            padding-bottom: 56.25%;
+            height: 0;
+            overflow: hidden;
+            border-radius: 10px;
+        }
+
+        .video-container video {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #000;
+        }
+
+        .close-modal {
+            color: white;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        /* Tabs */
+        .tabs {
+            display: flex;
+            background: var(--surface);
+            margin-bottom: 15px;
+            border-radius: 12px;
+            padding: 5px;
+        }
+
+        .tab-btn {
+            flex: 1;
+            background: transparent;
+            color: #888;
+            border: none;
+            padding: 10px;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            transition: all 0.3s;
+        }
+
+        .tab-btn.active {
+            background: var(--primary);
+            color: #000;
+        }
+
+        .tab-pane {
+            display: none;
+        }
+
+        .tab-pane.active {
+            display: block;
+        }
+
+        /* Admin Styles */
+        .admin-controls {
+            background: var(--surface);
+            padding: 15px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            border-left: 4px solid var(--secondary);
+        }
+
+        .playlist-card {
+            display: flex;
+            align-items: center;
+            background: var(--surface);
+            margin-bottom: 10px;
+            padding: 8px;
+            border-radius: 8px;
+            gap: 10px;
+            border: 1px solid transparent;
+        }
+
+        .playlist-card.active {
+            border-color: var(--secondary);
+            background: rgba(3, 218, 198, 0.1);
+        }
+
+        .playlist-card img {
+            width: 60px;
+            height: 34px;
+            object-fit: cover;
+            border-radius: 4px;
+        }
+
+        .playlist-card .title {
+            flex: 1;
+            font-size: 0.85rem;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .playlist-card.active .title {
+            color: var(--secondary);
+            font-weight: bold;
+        }
+
+        .admin-btns {
+            display: flex;
+            gap: 5px;
+        }
+
+        .btn-mini {
+            padding: 5px 8px;
+            font-size: 12px;
+            border-radius: 4px;
+        }
+
+        .btn-up {
+            background: #333;
+            color: white;
+            border: 1px solid #555;
+        }
+
+        .btn-down {
+            background: #333;
+            color: white;
+            border: 1px solid #555;
+        }
+
+        .btn-del {
+            background: rgba(207, 102, 121, 0.2);
+            color: var(--error);
+            border: 1px solid var(--error);
+        }
+
+        .btn-play-now {
+            background: rgba(187, 134, 252, 0.2);
+            color: var(--primary);
+            border: 1px solid var(--primary);
+        }
+
+        /* Mascot */
+        #mobile-mascot {
+            position: fixed;
+            width: 80px;
+            height: 80px;
+            z-index: 2000;
+            cursor: move;
+            touch-action: none;
+            filter: drop-shadow(0 5px 15px rgba(0, 0, 0, 0.5));
+            bottom: 30px;
+            right: 20px;
+        }
+
+        #mobile-mascot img {
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+
+        .admin-only {
+            display: none;
+        }
+
+        .admin-playback-controls {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .btn-control {
+            flex: 1;
+            padding: 12px;
+            font-size: 1rem;
+            border-radius: 10px;
+            border: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            font-weight: bold;
+        }
+
+        .btn-play-pause {
+            background: var(--primary);
+            color: black;
+        }
+
+        .btn-skip {
+            background: var(--secondary);
+            color: black;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="header">
+        <h1>卡拉OK神歡唱系統</h1>
+        <p>成為卡拉OK神，不再只是夢想！</p>
+        <div id="p2p-bar" style="margin-top: 12px; display: flex; flex-direction: column; align-items: center; gap: 8px;">
+            <div id="p2p-status-pill" style="display: inline-flex; align-items: center; gap: 8px; background: rgba(255,255,255,0.06); padding: 6px 14px; border-radius: 20px; font-size: 0.82rem; border: 1px solid rgba(255,255,255,0.12);">
+                <span id="p2p-dot" style="width: 8px; height: 8px; border-radius: 50%; background: #ffb74d; display: inline-block;"></span>
+                <span id="p2p-status-text">尚未連線主機</span>
+                <button id="p2p-change-room-btn" style="display:none; background:transparent; color:#bb86fc; padding:2px 6px; font-size:0.75rem; border:1px solid rgba(187,134,252,0.4); border-radius:10px;">換房號</button>
+            </div>
+            <div id="p2p-connect-box" style="display: flex; gap: 8px; width: 100%; max-width: 320px;">
+                <input type="text" id="room-code-input" placeholder="輸入 6 碼房間代碼" maxlength="10" style="text-transform: uppercase; text-align: center; letter-spacing: 2px; padding: 10px;">
+                <button id="room-connect-btn" style="padding: 10px 16px; white-space: nowrap;">連線</button>
+            </div>
+        </div>
+    </div>
+
+    <button id="toggle-admin-btn" class="settings-btn" title="解鎖管理員模式">
+        <i class="fas fa-cog"></i>
+    </button>
+
+    <div class="admin-login-container" id="admin-login-section">
+        <div style="display: flex; gap: 10px; align-items: center;">
+            <input type="password" id="admin-pass" placeholder="管理員密碼">
+            <button id="lock-btn" style="background: #333; color: #fff; padding: 12px 15px;">解鎖</button>
+        </div>
+    </div>
+
+    <div class="tabs">
+        <button class="tab-btn active" data-target="search-tab">
+            <i class="fas fa-search"></i> 點歌
+        </button>
+        <button class="tab-btn" id="admin-tab-btn" data-target="admin-tab">
+            <i class="fas fa-list"></i> 待播清單
+        </button>
+    </div>
+
+    <div id="search-tab" class="tab-pane active">
+        <div class="search-box">
+            <input type="text" id="q" placeholder="歌手、歌名...">
+            <button id="search-btn">搜尋</button>
+        </div>
+
+        <div id="loader" class="loader">
+            <i class="fas fa-spinner fa-spin fa-2x"></i>
+        </div>
+
+        <div id="results" class="results"></div>
+    </div>
+
+    <div id="admin-tab" class="tab-pane">
+        <div class="admin-controls">
+
+            <div id="admin-controls-container" style="display: none;">
+                <h3 style="margin:0 0 10px 0; font-size: 0.95rem; color: var(--secondary);">
+                    <i class="fas fa-user-shield"></i> 管理員模式
+                </h3>
+
+
+                <div class="admin-playback-controls"
+                    style="margin-top: 15px; margin-bottom: 20px; gap: 10px; display: grid; grid-template-columns: 1fr 1fr 1fr;">
+                    <button class="btn-control"
+                        style="background: #ff00ff; color: white; border: none; box-shadow: 0 0 10px rgba(255,0,255,0.4);"
+                        onclick="remoteToggleQR()">
+                        <div style="display: flex; flex-direction: column; align-items: center;">
+                            <i class="fas fa-qrcode" style="font-size: 1.2rem; margin-bottom: 4px;"></i>
+                            <span style="font-size: 0.85rem;">QRcode</span>
+                        </div>
+                    </button>
+                    <button class="btn-control btn-play-pause" onclick="remotePlayPause()">
+                        <i class="fas fa-play"></i> / <i class="fas fa-pause"></i> 播放
+                    </button>
+                    <button class="btn-control btn-skip" onclick="remoteSkip()">
+                        <i class="fas fa-step-forward"></i> 切歌
+                    </button>
+                </div>
+
+                <div class="admin-playback-controls" style="margin-bottom: 10px;">
+                    <button class="btn-control" style="background: #ff9800; color: black;" onclick="remoteSeek(-10)">
+                        <i class="fas fa-undo"></i> -10s
+                    </button>
+                    <button class="btn-control" style="background: #ffc107; color: black;" onclick="remoteSeek(10)">
+                        <i class="fas fa-redo"></i> +10s
+                    </button>
+                    <button class="btn-control" style="background: #444; color: white;"
+                        onclick="remoteToggleFullscreen()">
+                        <i class="fas fa-expand"></i> 全螢幕
+                    </button>
+                </div>
+
+                <div class="admin-playback-controls"
+                    style="margin-bottom: 10px; align-items: center; background: rgba(255,255,255,0.05); padding: 8px 12px; border-radius: 10px;">
+                    <i class="fas fa-volume-down" style="color: #888;"></i>
+                    <input type="range" id="remote-volume" min="0" max="1" step="0.05" value="1"
+                        style="flex: 1; margin: 0 10px;" oninput="remoteSetVolume(this.value)">
+                    <i class="fas fa-volume-up" style="color: #888;"></i>
+                </div>
+
+                <div class="admin-playback-controls" style="margin-bottom: 10px;">
+                    <button class="btn-control" style="background: #e91e63; color: white;"
+                        onclick="remoteVocalMode('guide')">
+                        <i class="fas fa-microphone-alt"></i> 導唱
+                    </button>
+                    <button class="btn-control" style="background: #9c27b0; color: white;"
+                        onclick="remoteVocalMode('singing')">
+                        <i class="fas fa-microphone-slash"></i> 歡唱
+                    </button>
+                    <button class="btn-control"
+                        style="background: linear-gradient(45deg, #ff00ff, #00ffff); color: white;"
+                        onclick="remoteToggleFX()">
+                        <i class="fas fa-magic"></i> 霓虹模式
+                    </button>
+                </div>
+
+                <div class="admin-playback-controls" style="margin-bottom: 20px;">
+                    <button class="btn-control" style="background: #2196f3; color: white;" onclick="remotePitch(-1)">
+                        <i class="fas fa-arrow-down"></i> 降KEY
+                    </button>
+                    <button class="btn-control" style="background: #607d8b; color: white;" onclick="remoteResetPitch()">
+                        原調
+                    </button>
+                    <button class="btn-control" style="background: #4caf50; color: white;" onclick="remotePitch(1)">
+                        <i class="fas fa-arrow-up"></i> 升KEY
+                    </button>
+                </div>
+                
+                <div class="admin-playback-controls" style="margin-bottom: 20px;">
+                    <button class="btn-control" id="mobile-mode-btn" style="background: #3f51b5; color: white;" onclick="remoteToggleMode()">
+                        <i class="fas fa-repeat"></i> <span id="mobile-mode-text">全曲循環</span>
+                    </button>
+                </div>
+            </div> <!-- End of admin-controls-container -->
+
+            <div id="admin-playlist">
+                <!-- Current playlist will be injected here -->
+            </div>
+            <button id="refresh-pl-btn"
+                style="width: 100%; margin-top: 10px; background: #333; color: #fff; font-size: 14px;">
+                <i class="fas fa-sync-alt"></i> 重新選取清單
+            </button>
+        </div>
+    </div>
+
+    <div id="preview-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal" id="close-preview">&times;</span>
+            <div id="video-wrapper" class="video-container">
+                <video id="preview-video" controls playsinline></video>
+            </div>
+            <p id="preview-title" style="margin-top:10px; font-size:14px; text-align:center;"></p>
+        </div>
+    </div>
+
+    <div id="toast" class="toast">已加入待播清單</div>
+
+    <div id="mobile-mascot" title="把我移到任何地方！">
+        <img src="image/LiyuChillGuy.svg" alt="Mascot">
+    </div>
+
+    <script>
+        const q = document.getElementById('q');
+        const btn = document.getElementById('search-btn');
+        const results = document.getElementById('results');
+        const loader = document.getElementById('loader');
+        const toast = document.getElementById('toast');
+        const adminPass = document.getElementById('admin-pass');
+        const lockBtn = document.getElementById('lock-btn');
+        const adminLoginSection = document.getElementById('admin-login-section');
+        const toggleAdminBtn = document.getElementById('toggle-admin-btn');
+        const adminTabBtn = document.getElementById('admin-tab-btn');
+        const adminPlaylist = document.getElementById('admin-playlist');
+        const refreshBtn = document.getElementById('refresh-pl-btn');
+        const mascot = document.getElementById('mobile-mascot');
+
+        const previewModal = document.getElementById('preview-modal');
+        const closePreview = document.getElementById('close-preview');
+        const previewVideo = document.getElementById('preview-video');
+        const previewTitle = document.getElementById('preview-title');
+
+        let isAdmin = false;
+        let mobilePeer = null;
+        let hostConn = null;
+        let currentRoomCode = '';
+        const pendingSearchRequests = new Map();
+
+        const p2pDot = document.getElementById('p2p-dot');
+        const p2pStatusText = document.getElementById('p2p-status-text');
+        const p2pConnectBox = document.getElementById('p2p-connect-box');
+        const p2pChangeRoomBtn = document.getElementById('p2p-change-room-btn');
+        const roomCodeInput = document.getElementById('room-code-input');
+        const roomConnectBtn = document.getElementById('room-connect-btn');
+
+        function setP2PStatus(state, text) {
+            p2pStatusText.innerText = text;
+            if (state === 'connected') {
+                p2pDot.style.background = '#03dac6';
+                p2pConnectBox.style.display = 'none';
+                p2pChangeRoomBtn.style.display = 'inline-block';
+            } else if (state === 'connecting') {
+                p2pDot.style.background = '#ffb74d';
+                p2pConnectBox.style.display = 'flex';
+                p2pChangeRoomBtn.style.display = 'none';
+            } else {
+                p2pDot.style.background = '#cf6679';
+                p2pConnectBox.style.display = 'flex';
+                p2pChangeRoomBtn.style.display = 'none';
+            }
+        }
+
+        function sendP2P(payload) {
+            if (!hostConn || !hostConn.open) {
+                throw new Error('尚未連線到主機');
+            }
+            hostConn.send(payload);
+        }
+
+        function connectToRoom(roomCode) {
+            const cleaned = (roomCode || '').trim().toUpperCase();
+            if (!cleaned) {
+                alert('請輸入主機畫面上的 6 碼房間代碼');
+                return;
+            }
+            currentRoomCode = cleaned;
+            roomCodeInput.value = cleaned;
+            localStorage.setItem('karaoke_last_room', cleaned);
+            setP2PStatus('connecting', `連線中 (${cleaned})...`);
+
+            if (mobilePeer) {
+                try { mobilePeer.destroy(); } catch (e) {}
+            }
+
+            mobilePeer = new Peer({
+                debug: 1,
+                config: {
+                    iceServers: [
+                        { urls: 'stun:stun.l.google.com:19302' },
+                        { urls: 'stun:stun1.l.google.com:19302' },
+                    ],
+                },
+            });
+
+            mobilePeer.on('open', () => {
+                hostConn = mobilePeer.connect(`karaoke-shen-room-${cleaned}`, { reliable: true });
+
+                hostConn.on('open', () => {
+                    setP2PStatus('connected', `已連線 (${cleaned})`);
+                    sendP2P({ type: 'get_state' });
+                });
+
+                hostConn.on('data', (msg) => {
+                    if (!msg || !msg.type) return;
+                    if (msg.type === 'state_sync') {
+                        renderAdminPlaylist(msg.playlist || [], msg.currentIndex !== undefined ? msg.currentIndex : -1);
+                        if (msg.status) {
+                            const volSlider = document.getElementById('remote-volume');
+                            if (volSlider && !volSlider.matches(':active') && msg.status.volume !== undefined) {
+                                volSlider.value = msg.status.volume;
+                            }
+                            if (msg.status.playbackMode) {
+                                updateModeButtonUI(msg.status.playbackMode);
+                            }
+                        }
+                    } else if (msg.type === 'search_result' && msg.reqId) {
+                        const resolver = pendingSearchRequests.get(msg.reqId);
+                        if (resolver) {
+                            pendingSearchRequests.delete(msg.reqId);
+                            resolver(msg);
+                        }
+                    } else if (msg.type === 'auth_result') {
+                        const resolver = pendingSearchRequests.get('__auth__');
+                        if (resolver) {
+                            pendingSearchRequests.delete('__auth__');
+                            resolver(msg);
+                        }
+                    }
+                });
+
+                hostConn.on('close', () => {
+                    setP2PStatus('disconnected', `連線已中斷 (${cleaned})`);
+                });
+
+                hostConn.on('error', () => {
+                    setP2PStatus('disconnected', '連線失敗，請檢查房號');
+                });
+            });
+
+            mobilePeer.on('error', (err) => {
+                console.warn('Mobile Peer error:', err);
+                setP2PStatus('disconnected', `找不到房間 ${cleaned} 或網路受限`);
+            });
+        }
+
+        roomConnectBtn.onclick = () => connectToRoom(roomCodeInput.value);
+        roomCodeInput.onkeypress = (e) => { if (e.key === 'Enter') connectToRoom(roomCodeInput.value); };
+        p2pChangeRoomBtn.onclick = () => {
+            p2pConnectBox.style.display = 'flex';
+            roomCodeInput.focus();
+        };
+
+        // 從 URL 參數 ?room=XXXXXX 或上次記憶自動連線
+        const urlParams = new URLSearchParams(location.search);
+        const initialRoom = urlParams.get('room') || localStorage.getItem('karaoke_last_room') || '';
+        if (initialRoom) {
+            roomCodeInput.value = initialRoom.toUpperCase();
+            connectToRoom(initialRoom);
+        }
+
+        // Toggle Admin Section
+        toggleAdminBtn.onclick = () => {
+            const isHidden = adminLoginSection.style.display === '' || adminLoginSection.style.display === 'none';
+            adminLoginSection.style.display = isHidden ? 'block' : 'none';
+            toggleAdminBtn.style.color = isHidden ? 'var(--primary)' : '#888';
+        };
+
+        // Admin Unlock (透過 P2P 向主機驗證密碼)
+        lockBtn.onclick = async () => {
+            if (!hostConn || !hostConn.open) {
+                alert('請先連線到主機房間');
+                return;
+            }
+            const pwd = adminPass.value;
+            const originalText = lockBtn.innerText;
+            lockBtn.innerText = '處理中...';
+            lockBtn.disabled = true;
+
+            try {
+                const authPromise = new Promise((resolve, reject) => {
+                    const timer = setTimeout(() => {
+                        pendingSearchRequests.delete('__auth__');
+                        reject(new Error('驗證逾時'));
+                    }, 5000);
+                    pendingSearchRequests.set('__auth__', (res) => {
+                        clearTimeout(timer);
+                        resolve(res);
+                    });
+                });
+                sendP2P({ type: 'auth', pwd });
+                const data = await authPromise;
+
+                if (data.ok) {
+                    isAdmin = true;
+                    document.getElementById('admin-controls-container').style.display = 'block';
+                    adminLoginSection.style.display = 'none';
+                    toggleAdminBtn.style.display = 'none';
+                    alert('管理員模式已解鎖！此裝置現在可以控制播放與插播。');
+                    loadPlaylist();
+                } else {
+                    alert('密碼錯誤');
+                }
+            } catch(e) {
+                alert('驗證失敗，請檢查連線');
+            } finally {
+                lockBtn.innerText = originalText;
+                lockBtn.disabled = false;
+            }
+        };
+
+        // Tab Switching
+        document.querySelectorAll('.tab-btn').forEach(tbtn => {
+            tbtn.onclick = () => {
+                document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+                document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+                tbtn.classList.add('active');
+                const target = tbtn.getAttribute('data-target');
+                document.getElementById(target).classList.add('active');
+                if (target === 'admin-tab') {
+                    loadPlaylist();
+                }
+            };
+        });
+
+        async function searchViaHostP2P(query) {
+            if (!hostConn || !hostConn.open) return null;
+            const reqId = `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+            return new Promise((resolve) => {
+                const timer = setTimeout(() => {
+                    pendingSearchRequests.delete(reqId);
+                    resolve(null);
+                }, 8000);
+                pendingSearchRequests.set(reqId, (res) => {
+                    clearTimeout(timer);
+                    resolve(res && res.results ? res.results : null);
+                });
+                sendP2P({ type: 'search', reqId, query, count: 20 });
+            });
+        }
+
+        async function search() {
+            const query = q.value.trim();
+            if (!query) return;
+
+            loader.style.display = 'block';
+            results.innerHTML = '';
+
+            try {
+                // 優先透過 P2P 請主機端搜尋（主機若有 yt-dlp 後端最穩定），失敗則手機端直接搜尋
+                let list = await searchViaHostP2P(query);
+                if (!list || list.length === 0) {
+                    if (YouTubeClient.extractYouTubeId(query)) {
+                        const info = await YouTubeClient.getVideoInfo(query);
+                        list = info ? [info] : [];
+                    } else {
+                        list = await YouTubeClient.searchYouTube(query, 20);
+                    }
+                }
+
+                if (list && list.length > 0) {
+                    list.forEach(item => {
+                        const card = document.createElement('div');
+                        card.className = 'card';
+                        const img = document.createElement('img');
+                        img.src = item.thumbnail;
+                        img.alt = '';
+
+                        const infoDiv = document.createElement('div');
+                        infoDiv.className = 'info';
+                        const titleDiv = document.createElement('div');
+                        titleDiv.className = 'title';
+                        titleDiv.innerText = item.title;
+
+                        const btnGroup = document.createElement('div');
+                        btnGroup.className = 'btn-group';
+
+                        const addBtn = document.createElement('button');
+                        addBtn.className = 'add-btn';
+                        addBtn.innerHTML = '<i class="fas fa-plus"></i> 點歌';
+                        addBtn.onclick = () => add(item.id, item.title, item.thumbnail);
+
+                        const previewBtn = document.createElement('button');
+                        previewBtn.className = 'preview-btn';
+                        previewBtn.innerHTML = '<i class="fas fa-play-circle"></i> 開啟';
+                        previewBtn.onclick = () => window.open(`https://www.youtube.com/watch?v=${item.id}`, '_blank');
+
+                        btnGroup.appendChild(addBtn);
+                        btnGroup.appendChild(previewBtn);
+                        infoDiv.appendChild(titleDiv);
+                        infoDiv.appendChild(btnGroup);
+                        card.appendChild(img);
+                        card.appendChild(infoDiv);
+                        results.appendChild(card);
+                    });
+                } else {
+                    results.innerHTML = '<p style="text-align:center">找不到結果（可直接貼上 YouTube 網址點歌）</p>';
+                }
+            } catch (e) {
+                alert('搜尋失敗');
+            } finally {
+                loader.style.display = 'none';
+            }
+        }
+
+        async function add(id, title, thumb) {
+            try {
+                sendP2P({ type: 'add_song', item: { id, title, thumbnail: thumb } });
+                showToast();
+            } catch (e) {
+                alert('請先連線到主機房間再點歌');
+            }
+        }
+
+        async function loadPlaylist() {
+            if (!hostConn || !hostConn.open) {
+                adminPlaylist.innerHTML = '<p style="text-align:center; color:#888; font-size:12px;">尚未連線到主機</p>';
+                return;
+            }
+            try {
+                sendP2P({ type: 'get_playlist' });
+            } catch (e) {
+                adminPlaylist.innerHTML = '<p style="text-align:center; color:var(--error); font-size:12px;">讀取失敗</p>';
+            }
+        }
+
+        function renderAdminPlaylist(pl, curIdx) {
+            if (pl.length === 0) {
+                adminPlaylist.innerHTML = '<p style="text-align:center; color:#555; font-size:12px;">清單目前為空</p>';
+                return;
+            }
+            adminPlaylist.innerHTML = '';
+            pl.forEach((item, index) => {
+                const isActive = (index === curIdx);
+                const div = document.createElement('div');
+                div.className = `playlist-card ${isActive ? 'active' : ''}`;
+
+                let adminBtnsHtml = '';
+                if (isAdmin) {
+                    adminBtnsHtml = `
+                    <div class="admin-btns">
+                        <button class="btn-mini btn-play-now" onclick="playIdx(${index})" title="立即播放">播</button>
+                        <button class="btn-mini btn-up" onclick="reorder(${index}, ${index - 1})" ${index === 0 ? 'disabled' : ''}>↑</button>
+                        <button class="btn-mini btn-down" onclick="reorder(${index}, ${index + 1})" ${index === pl.length - 1 ? 'disabled' : ''}>↓</button>
+                        <button class="btn-mini btn-del" onclick="del(${index})"><i class="fas fa-trash-alt"></i></button>
+                    </div>`;
+                }
+
+                div.innerHTML = `
+                    <img src="${item.thumbnail}">
+                    <div class="title">
+                        ${isActive ? '<i class="fas fa-play" style="font-size: 0.7rem; margin-right: 4px;"></i>' : ''}
+                        ${index + 1}. ${item.title}
+                    </div>
+                    ${adminBtnsHtml}
+                `;
+                adminPlaylist.appendChild(div);
+            });
+        }
+
+        async function playIdx(index) {
+            try { sendP2P({ type: 'play_index', index }); } catch (e) { alert('播放失敗'); }
+        }
+
+        async function reorder(from, to) {
+            try { sendP2P({ type: 'reorder', from, to }); } catch (e) { alert('移動失敗'); }
+        }
+
+        async function del(index) {
+            if (!confirm('確定要移除這首歌嗎？')) return;
+            try { sendP2P({ type: 'delete', index }); } catch (e) { alert('移除失敗'); }
+        }
+
+        async function remotePlayPause() {
+            try { sendP2P({ type: 'play_pause' }); } catch (e) { alert('操作失敗'); }
+        }
+
+        async function remoteSkip() {
+            if (!confirm('確定要切換到下一首歌嗎？')) return;
+            try { sendP2P({ type: 'skip' }); } catch (e) { alert('切歌失敗'); }
+        }
+
+        async function remoteVocalMode(mode) {
+            try { sendP2P({ type: 'set_vocal_mode', mode }); } catch (e) { alert('切換失敗'); }
+        }
+
+        async function remotePitch(delta) {
+            try { sendP2P({ type: 'update_pitch', delta }); } catch (e) { alert('調整音調失敗'); }
+        }
+
+        async function remoteResetPitch() {
+            try { sendP2P({ type: 'reset_pitch' }); } catch (e) { alert('重置音調失敗'); }
+        }
+
+        async function remoteSetVolume(level) {
+            try { sendP2P({ type: 'set_volume', level: parseFloat(level) }); } catch (e) {}
+        }
+
+        async function remoteToggleFullscreen() {
+            try { sendP2P({ type: 'toggle_fullscreen' }); } catch (e) {}
+        }
+
+        async function remoteToggleFX() {
+            try { sendP2P({ type: 'toggle_fx' }); } catch (e) {}
+        }
+
+        async function remoteToggleQR() {
+            try { sendP2P({ type: 'toggle_qr' }); } catch (e) {}
+        }
+
+        let currentMode = 'loop';
+        async function remoteToggleMode() {
+            if (currentMode === 'loop') currentMode = 'repeat';
+            else if (currentMode === 'repeat') currentMode = 'shuffle';
+            else currentMode = 'loop';
+            
+            try {
+                sendP2P({ type: 'set_playback_mode', mode: currentMode });
+                updateModeButtonUI(currentMode);
+            } catch (e) {}
+        }
+
+        function updateModeButtonUI(mode) {
+            currentMode = mode;
+            const btn = document.getElementById('mobile-mode-btn');
+            const icon = btn.querySelector('i');
+            const text = document.getElementById('mobile-mode-text');
+            
+            if (mode === 'loop') {
+                icon.className = 'fas fa-repeat';
+                text.innerText = '全曲循環';
+            } else if (mode === 'repeat') {
+                icon.className = 'fas fa-redo-alt';
+                text.innerText = '單曲重播';
+            } else if (mode === 'shuffle') {
+                icon.className = 'fas fa-random';
+                text.innerText = '隨機播放';
+            }
+        }
+
+        async function remoteSeek(delta) {
+            try { sendP2P({ type: 'seek', delta }); } catch (e) {}
+        }
+
+        refreshBtn.onclick = loadPlaylist;
+
+        // Preview Logic
+        function openPreview(id, title) {
+            previewTitle.innerText = title;
+            previewVideo.src = `/proxy_stream?video_id=${id}`;
+            previewModal.style.display = 'block';
+            previewVideo.play().catch(e => console.log("Auto-play blocked or error:", e));
+        }
+
+        function closePreviewModal() {
+            previewModal.style.display = 'none';
+            previewVideo.pause();
+            previewVideo.src = ""; // Clear source to stop download
+        }
+
+        closePreview.onclick = closePreviewModal;
+        window.onclick = (e) => {
+            if (e.target == previewModal) closePreviewModal();
+        };
+
+        function showToast() {
+            toast.style.display = 'block';
+            setTimeout(() => {
+                toast.style.display = 'none';
+            }, 2000);
+        }
+
+        btn.onclick = search;
+        q.onkeypress = (e) => { if (e.key === 'Enter') search(); };
+
+        // Mascot Draggable (Touch Support)
+        let isDragging = false;
+        let offsetX, offsetY;
+
+        mascot.addEventListener('touchstart', (e) => {
+            isDragging = true;
+            const touch = e.touches[0];
+            const rect = mascot.getBoundingClientRect();
+            offsetX = touch.clientX - rect.left;
+            offsetY = touch.clientY - rect.top;
+            mascot.style.transition = 'none';
+            e.preventDefault();
+        }, { passive: false });
+
+        document.addEventListener('touchmove', (e) => {
+            if (!isDragging) return;
+            const touch = e.touches[0];
+            let x = touch.clientX - offsetX;
+            let y = touch.clientY - offsetY;
+
+            // Boundaries
+            x = Math.max(0, Math.min(x, window.innerWidth - mascot.offsetWidth));
+            y = Math.max(0, Math.min(y, window.innerHeight - mascot.offsetHeight));
+
+            mascot.style.left = x + 'px';
+            mascot.style.top = y + 'px';
+            mascot.style.right = 'auto';
+            mascot.style.bottom = 'auto';
+            e.preventDefault();
+        }, { passive: false });
+
+        document.addEventListener('touchend', () => {
+            isDragging = false;
+            mascot.style.transition = 'all 0.1s';
+        });
+    </script>
+</body>
+
+</html>
