@@ -678,8 +678,10 @@ footer {
   background: #1e1e1e;
   border: 1px solid var(--glass-border);
   border-radius: 20px;
-  padding: 20px;
-  width: 200px;
+  padding: 18px;
+  width: 290px;
+  max-width: calc(100vw - 28px);
+  box-sizing: border-box;
   display: none;
   flex-direction: column;
   align-items: center;
@@ -1243,3 +1245,273 @@ footer {
         box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5), 0 0 20px rgba(187, 134, 252, 0.3);
     }
 }
+
+
+/* --- 新增功能與響應式設計 (RWD) --- */
+.song-actions-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+}
+
+.active-feature {
+    background: rgba(3, 218, 198, 0.2) !important;
+    color: #03dac6 !important;
+    border: 1px solid rgba(3, 218, 198, 0.5) !important;
+    box-shadow: 0 0 10px rgba(3, 218, 198, 0.25);
+}
+
+.search-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 8px 0 10px 0;
+}
+
+.search-tag-btn {
+    background: rgba(187, 134, 252, 0.12);
+    color: #e0e0e0;
+    border: 1px solid rgba(187, 134, 252, 0.3);
+    padding: 4px 10px;
+    border-radius: 14px;
+    font-size: 0.75rem;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    transition: all 0.2s;
+}
+
+.search-tag-btn:hover {
+    background: rgba(187, 134, 252, 0.28);
+    color: #fff;
+}
+
+#video-wrapper {
+    position: relative;
+}
+
+#danmaku-layer {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+    z-index: 25;
+}
+
+.danmaku-item {
+    position: absolute;
+    left: 100%;
+    white-space: nowrap;
+    font-size: 1.35rem;
+    font-weight: 700;
+    text-shadow: 0 2px 8px rgba(0, 0, 0, 0.9), 0 0 12px rgba(0, 0, 0, 0.7);
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(0, 0, 0, 0.45);
+    padding: 6px 14px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    animation: danmaku-fly 6s linear forwards;
+}
+
+@keyframes danmaku-fly {
+    from {
+        transform: translateX(0);
+    }
+    to {
+        transform: translateX(calc(-100vw - 100%));
+    }
+}
+
+#compat-mode-badge {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    z-index: 20;
+    background: rgba(255, 183, 77, 0.18);
+    color: #ffd54f;
+    border: 1px solid rgba(255, 183, 77, 0.45);
+    padding: 5px 10px;
+    border-radius: 8px;
+    font-size: 0.78rem;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    backdrop-filter: blur(6px);
+}
+
+.playlist-item .insert-btn {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #ffb74d;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background 0.2s, transform 0.2s;
+}
+
+.playlist-item .insert-btn:hover {
+    background: rgba(255, 183, 77, 0.2);
+    transform: scale(1.1);
+}
+
+.playlist-item .fav-btn {
+    margin-right: 6px !important;
+    flex-shrink: 0;
+}
+
+.playlist-item .delete-btn {
+    flex-shrink: 0;
+}
+
+/* 平板與小螢幕筆電響應式 */
+@media (max-width: 1024px) {
+    #app {
+        padding: 12px;
+        height: auto;
+    }
+
+    .main-content {
+        grid-template-columns: 1fr;
+        height: auto !important;
+        min-height: 0 !important;
+        gap: 16px;
+    }
+
+    .player-section {
+        height: auto !important;
+        overflow: visible !important;
+    }
+
+    #video-wrapper {
+        width: 100%;
+        aspect-ratio: 16 / 9;
+        flex-shrink: 0;
+    }
+
+    .sidebar-section {
+        height: auto;
+        min-height: 420px;
+        max-height: 560px;
+    }
+
+    .controls-row {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 12px;
+    }
+
+    .media-controls {
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: 10px;
+    }
+}
+
+/* 手機直向響應式 */
+@media (max-width: 640px) {
+    html, body {
+        overflow-x: hidden;
+    }
+
+    #app {
+        padding: 10px;
+        box-sizing: border-box;
+        max-width: 100vw;
+        overflow-x: hidden;
+    }
+
+    header {
+        padding: 14px 44px 12px 44px !important;
+    }
+
+    header h1 {
+        font-size: 1.35rem !important;
+    }
+
+    header p {
+        font-size: 0.82rem;
+    }
+
+    #settings-btn {
+        top: 12px !important;
+        right: 12px !important;
+    }
+
+    .next-song-prompt {
+        font-size: 0.85rem;
+        padding: 8px 12px;
+    }
+
+    .song-info h2 {
+        font-size: 1rem;
+    }
+
+    .controls-row,
+    .player-section {
+        max-width: 100%;
+        box-sizing: border-box;
+    }
+
+    .media-controls {
+        width: 100%;
+        box-sizing: border-box;
+        flex-wrap: wrap !important;
+        justify-content: center;
+        padding: 10px;
+        gap: 10px;
+    }
+
+    .volume-container {
+        width: 100%;
+        justify-content: center;
+    }
+
+    .mode-selector {
+        justify-content: center;
+    }
+
+    .key-controls {
+        width: 100%;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 6px;
+    }
+
+    .mobile-access-popup {
+        width: 290px;
+        max-width: calc(100vw - 28px);
+        right: 0;
+    }
+
+    #floating-mascot {
+        width: 44px;
+        height: 44px;
+        bottom: 10px;
+        left: 10px;
+        opacity: 0.85;
+    }
+
+    #mobile-remote-widget {
+        bottom: 12px;
+        right: 12px;
+    }
+
+    footer {
+        padding-bottom: 56px;
+    }
+}
+
+.mobile-link-container a {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}

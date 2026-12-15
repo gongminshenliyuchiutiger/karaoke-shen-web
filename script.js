@@ -962,6 +962,163 @@ let rightGain;
 let inverter;
 let dryGain; // Original audio gain
 let wetGain; // Processed audio gain
+let echoDryGain;
+let echoWetGain;
+let reverbConvolver;
+let isEchoEnabled = false;
+let isAutoplayIdle = false;
+
+function createReverbBuffer(context, duration = 1.6, decay = 2.6) {
+    const sampleRate = context.sampleRate;
+    const length = Math.floor(sampleRate * duration);
+    const impulse = context.createBuffer(2, length, sampleRate);
+    for (let ch = 0; ch < 2; ch++) {
+        const channelData = impulse.getChannelData(ch);
+        for (let i = 0; i < length; i++) {
+            channelData[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / length, decay);
+        }
+    }
+    return impulse;
+}
+
+function playDingDong() {
+    try {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return;
+        const ctx = audioCtx || new Ctx();
+        if (ctx.state === 'suspended') return;
+        const now = ctx.currentTime;
+        const freqs = [1046.5, 783.99]; // C6 -> G5
+        freqs.forEach((f, idx) => {
+            const osc = ctx.createOscillator();
+            const g = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(f, now + idx * 0.14);
+            g.gain.setValueAtTime(0.001, now + idx * 0.14);
+            g.gain.exponentialRampToValueAtTime(0.08, now + idx * 0.14 + 0.02);
+            g.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.14 + 0.35);
+            osc.connect(g);
+            g.connect(ctx.destination);
+            osc.start(now + idx * 0.14);
+            osc.stop(now + idx * 0.14 + 0.38);
+        });
+    } catch (e) {}
+}
+
+function toggleEchoMode() {
+    isEchoEnabled = !isEchoEnabled;
+    const btn = document.getElementById('echo-toggle-btn');
+    if (btn) btn.classList.toggle('active-feature', isEchoEnabled);
+    try { initAudio(); } catch (e) {}
+    if (audioCtx && echoWetGain) {
+        echoWetGain.gain.setTargetAtTime(isEchoEnabled ? 0.42 : 0, audioCtx.currentTime, 0.08);
+    }
+    broadcastP2PState();
+}
+
+function toggleAutoplayIdle() {
+    isAutoplayIdle = !isAutoplayIdle;
+    const btn = document.getElementById('autoplay-idle-btn');
+    if (btn) btn.classList.toggle('active-feature', isAutoplayIdle);
+    broadcastP2PState();
+}
+
+function saveSongKeyPreference() {
+    if (!currentPlayingVideoId) return;
+    try {
+        const map = JSON.parse(localStorage.getItem('karaoke_song_keys') || '{}');
+        map[currentPlayingVideoId] = currentPitchShift;
+        localStorage.setItem('karaoke_song_keys', JSON.stringify(map));
+    } catch (e) {}
+}
+
+function restoreSongKeyPreference(videoId) {
+    try {
+        const map = JSON.parse(localStorage.getItem('karaoke_song_keys') || '{}');
+        const saved = typeof map[videoId] === 'number' ? map[videoId] : 0;
+        currentPitchShift = saved;
+        applyPitchShift();
+    } catch (e) {
+        currentPitchShift = 0;
+        applyPitchShift();
+    }
+}
+
+function spawnDanmaku(text, iconClass = 'fas fa-bolt', color = '#bb86fc') {
+    const layer = document.getElementById('danmaku-layer');
+    if (!layer) return;
+    const el = document.createElement('div');
+    el.className = 'danmaku-item';
+    const topPct = 10 + Math.floor(Math.random() * 68);
+    el.style.top = `${topPct}%`;
+    el.style.color = color || '#ffffff';
+
+    const icon = document.createElement('i');
+    icon.className = iconClass || 'fas fa-bolt';
+    el.appendChild(icon);
+
+    if (text) {
+        const span = document.createElement('span');
+        span.innerText = text;
+        el.appendChild(span);
+    }
+
+    layer.appendChild(el);
+    setTimeout(() => {
+        el.remove();
+    }, 6200);
+}
+
+const echoToggleBtn = document.getElementById('echo-toggle-btn');
+if (echoToggleBtn) echoToggleBtn.addEventListener('click', toggleEchoMode);
+
+const autoplayIdleBtn = document.getElementById('autoplay-idle-btn');
+if (autoplayIdleBtn) autoplayIdleBtn.addEventListener('click', toggleAutoplayIdle);
+
+document.querySelectorAll('#pc-search-tags .search-tag-btn').forEach((tagBtn) => {
+    tagBtn.addEventListener('click', () => {
+        const tag = tagBtn.getAttribute('data-tag');
+        if (!tag) return;
+        const cur = searchInput.value.trim();
+        if (!cur.includes(tag)) {
+            searchInput.value = cur ? `${cur} ${tag}` : tag;
+        }
+        if (cur) searchBtn.click();
+        else searchInput.focus();
+    });
+});
+
+const copyRoomCodeBtn = document.getElementById('copy-room-code-btn');
+if (copyRoomCodeBtn) {
+    copyRoomCodeBtn.addEventListener('click', () => {
+        if (!p2pRoomCode) return;
+        navigator.clipboard.writeText(p2pRoomCode).then(() => {
+            showToast({ title: `房號 ${p2pRoomCode} 已複製`, thumbnail: 'image/LiyuChillGuy.svg' }, '複製成功');
+        }).catch(() => {});
+    });
+}
+
+const shareMobileLinkBtn = document.getElementById('share-mobile-link');
+if (shareMobileLinkBtn) {
+    shareMobileLinkBtn.addEventListener('click', async () => {
+        const url = mobileUrlLink ? mobileUrlLink.href : location.href;
+        if (navigator.share) {
+            try {
+                await navigator.share({
+                    title: '卡拉OK神歡唱系統 - 手機點歌',
+                    text: `快來一起點歌！房間代碼：${p2pRoomCode}`,
+                    url: url,
+                });
+                return;
+            } catch (e) {}
+        }
+        if (navigator.clipboard) {
+            navigator.clipboard.writeText(url).then(() => {
+                showToast({ title: '邀請連結已複製，快傳給朋友吧！', thumbnail: 'image/LiyuChillGuy.svg' }, '複製成功');
+            }).catch(() => {});
+        }
+    });
+}
 
 async function initAudio() {
     if (audioCtx) {
@@ -1003,9 +1160,24 @@ async function initAudio() {
         pitchShifter.output.connect(pitchGain);
         pitchGain.connect(audioBus);
 
-        // Guide Mode: normal stereo output
+        // Guide Mode: normal stereo output -> Echo bus
+        const postVocalBus = audioCtx.createGain();
+        echoDryGain = audioCtx.createGain();
+        echoWetGain = audioCtx.createGain();
+        echoDryGain.gain.value = 1;
+        echoWetGain.gain.value = isEchoEnabled ? 0.42 : 0;
+
+        reverbConvolver = audioCtx.createConvolver();
+        reverbConvolver.buffer = createReverbBuffer(audioCtx);
+
+        postVocalBus.connect(echoDryGain);
+        echoDryGain.connect(audioCtx.destination);
+        postVocalBus.connect(reverbConvolver);
+        reverbConvolver.connect(echoWetGain);
+        echoWetGain.connect(audioCtx.destination);
+
         audioBus.connect(dryGain);
-        dryGain.connect(audioCtx.destination);
+        dryGain.connect(postVocalBus);
 
         // Singing Mode: center channel vocal cancellation
         splitter = audioCtx.createChannelSplitter(2);
@@ -1024,7 +1196,7 @@ async function initAudio() {
         boost.gain.value = 1.5;
         merger.connect(boost);
         boost.connect(wetGain);
-        wetGain.connect(audioCtx.destination);
+        wetGain.connect(postVocalBus);
 
         // Apply pitch shift gain states
         applyPitchShift();
@@ -1158,12 +1330,16 @@ keyUpBtn.addEventListener('click', () => {
 keyResetBtn.addEventListener('click', () => {
     currentPitchShift = 0;
     applyPitchShift();
+    saveSongKeyPreference();
+    broadcastP2PState();
 });
 
 function updatePitchShift(delta) {
     try { initAudio(); } catch (e) { }
     currentPitchShift = Math.max(-12, Math.min(12, currentPitchShift + delta));
     applyPitchShift();
+    saveSongKeyPreference();
+    broadcastP2PState();
 }
 
 function applyPitchShift() {
@@ -1249,17 +1425,42 @@ document.addEventListener('keydown', (e) => {
     }
 });
 
-function addToPlaylist(item) {
-    playlist.push({ ...item });
+function insertNextSong(index) {
+    if (index < 0 || index >= playlist.length) return;
+    if (index === currentIndex || index === currentIndex + 1) return;
+    const item = playlist.splice(index, 1)[0];
+    let targetIdx = currentIndex === -1 ? 0 : (index < currentIndex ? currentIndex : currentIndex + 1);
+    if (index < currentIndex) currentIndex--;
+    playlist.splice(targetIdx, 0, item);
     renderPlaylist();
     updateNextSongPrompt();
-    showToast(item);
+    showToast(item, '已插播至下一首');
+    broadcastP2PState();
+}
+
+function addToPlaylist(item, options = {}) {
+    const { insertNext = false, skipDuplicateConfirm = false } = options;
+    if (!skipDuplicateConfirm && playlist.some(s => s.id === item.id)) {
+        if (!confirm(`「${item.title}」已在待播清單中，確定要重複加入嗎？`)) return;
+    }
+
+    if (insertNext && currentIndex !== -1) {
+        playlist.splice(currentIndex + 1, 0, { ...item });
+    } else {
+        playlist.push({ ...item });
+    }
+
+    renderPlaylist();
+    updateNextSongPrompt();
+    showToast(item, insertNext ? '已插播至下一首' : '已加入待播清單');
+    playDingDong();
     if (currentIndex === -1) {
         playSong(0);
     }
+    broadcastP2PState();
 }
 
-function showToast(item) {
+function showToast(item, statusText = '已加入待播清單') {
     const container = document.getElementById('toast-container');
     if (!container) return;
 
@@ -1268,7 +1469,7 @@ function showToast(item) {
     toast.innerHTML = `
         <img src="${item.thumbnail}" class="thumb">
         <div class="content">
-            <div class="status">已加入待播清單</div>
+            <div class="status">${statusText}</div>
             <div class="song-title">${item.title}</div>
         </div>
         <div class="icon">
@@ -1314,19 +1515,30 @@ function renderPlaylist() {
             <div class="info">
                 <div class="title">${item.title}</div>
             </div>
+            <div class="insert-btn" title="插播（排到下一首）" style="display:${index === currentIndex || index === currentIndex + 1 ? 'none' : 'flex'}">
+                <i class="fas fa-level-up-alt"></i>
+            </div>
+            <div class="fav-btn ${isFav ? 'active' : ''}" data-id="${item.id}" title="收藏">
+                <i class="${isFav ? 'fas' : 'far'} fa-heart"></i>
+            </div>
             <div class="delete-btn" title="從清單移除">
                 <i class="fas fa-times"></i>
-            </div>
-            <div class="fav-btn ${isFav ? 'active' : ''}" style="margin-right: 35px;" data-id="${item.id}">
-                <i class="${isFav ? 'fas' : 'far'} fa-heart"></i>
             </div>
         `;
 
         // Click to play
         div.addEventListener('click', (e) => {
-            if (e.target.closest('.delete-btn') || e.target.closest('.fav-btn')) return;
+            if (e.target.closest('.delete-btn') || e.target.closest('.fav-btn') || e.target.closest('.insert-btn')) return;
             playSong(index);
         });
+
+        const insertBtn = div.querySelector('.insert-btn');
+        if (insertBtn) {
+            insertBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                insertNextSong(index);
+            });
+        }
 
         // Individual deletion
         const deleteBtn = div.querySelector('.delete-btn');
@@ -1433,6 +1645,8 @@ async function playSong(index) {
     stopAllPlayers();
     currentPlayingVideoId = item.id;
     activePlayerMode = 'video';
+    restoreSongKeyPreference(item.id);
+    playDingDong();
 
     logDebug(`正在解析歌曲: ${item.title}`);
 
@@ -1475,6 +1689,8 @@ async function playSong(index) {
 }
 
 function playNext() {
+    if (playlist.length === 0) return;
+
     if (playbackMode === 'repeat') {
         playSong(currentIndex);
     } else if (playbackMode === 'shuffle') {
@@ -1484,6 +1700,22 @@ function playNext() {
         // Default loop behavior
         if (currentIndex + 1 < playlist.length) {
             playSong(currentIndex + 1);
+        } else if (isAutoplayIdle) {
+            // 公播模式：從最愛或播放記錄隨機挑選一首自動續播
+            const pool = favorites.length > 0 ? favorites : playHistory;
+            const existingIds = new Set(playlist.map(s => s.id));
+            const candidates = pool.filter(s => !existingIds.has(s.id));
+            const pickPool = candidates.length > 0 ? candidates : pool;
+            if (pickPool.length > 0) {
+                const picked = pickPool[Math.floor(Math.random() * pickPool.length)];
+                playlist.push({ ...picked });
+                renderPlaylist();
+                updateNextSongPrompt();
+                playSong(playlist.length - 1);
+                broadcastP2PState();
+                return;
+            }
+            playSong(0);
         } else {
             // Loop back to start
             playSong(0);

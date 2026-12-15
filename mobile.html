@@ -17,12 +17,30 @@
             --error: #cf6679;
         }
 
+        *, *::before, *::after {
+            box-sizing: border-box;
+        }
+
+        html, body {
+            max-width: 100%;
+            overflow-x: hidden;
+        }
+
         body {
             background: var(--bg);
             color: #e0e0e0;
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
             margin: 0;
-            padding: 20px;
+            padding: 16px;
+        }
+
+        input[type="range"] {
+            padding: 0;
+            border: none;
+            background: transparent;
+            width: 100%;
+            max-width: 100%;
+            display: block;
         }
 
         .header {
@@ -389,6 +407,135 @@
             background: var(--secondary);
             color: black;
         }
+
+        .search-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-bottom: 16px;
+        }
+
+        .search-tag-btn {
+            background: rgba(187, 134, 252, 0.12);
+            color: #e0e0e0;
+            border: 1px solid rgba(187, 134, 252, 0.3);
+            padding: 6px 10px;
+            border-radius: 16px;
+            font-size: 0.78rem;
+            font-weight: 500;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .now-playing-bar {
+            background: var(--surface);
+            border: 1px solid rgba(187, 134, 252, 0.25);
+            border-radius: 12px;
+            padding: 12px;
+            margin-bottom: 16px;
+        }
+
+        .now-playing-top {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 8px;
+        }
+
+        .now-playing-top img {
+            width: 48px;
+            height: 36px;
+            border-radius: 6px;
+            object-fit: cover;
+            background: #2a2a2a;
+        }
+
+        .now-playing-meta {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .now-playing-meta .np-title {
+            font-size: 0.88rem;
+            font-weight: 600;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            color: #fff;
+        }
+
+        .now-playing-meta .np-sub {
+            font-size: 0.75rem;
+            color: #aaa;
+            margin-top: 2px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .compat-hint {
+            color: #ffb74d;
+            font-size: 0.72rem;
+            margin-top: 4px;
+            display: none;
+        }
+
+        .danmaku-panel {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 12px;
+            margin-bottom: 16px;
+        }
+
+        .danmaku-quick-btns {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 6px;
+            margin-bottom: 10px;
+        }
+
+        .danmaku-quick-btn {
+            background: rgba(187, 134, 252, 0.15);
+            color: #fff;
+            border: 1px solid rgba(187, 134, 252, 0.35);
+            padding: 8px 4px;
+            border-radius: 8px;
+            font-size: 0.76rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .btn-fav-card {
+            background: rgba(255, 255, 255, 0.08);
+            color: #bbb;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-size: 0.9rem;
+        }
+
+        .btn-fav-card.active {
+            color: #ff4081;
+            border-color: rgba(255, 64, 129, 0.5);
+            background: rgba(255, 64, 129, 0.15);
+        }
+
+        .active-feature {
+            box-shadow: 0 0 12px rgba(3, 218, 198, 0.5);
+            border: 1px solid var(--secondary) !important;
+        }
+
+        @media (max-width: 380px) {
+            body { padding: 12px; }
+            .danmaku-quick-btns { grid-template-columns: repeat(2, 1fr); }
+            .btn-group { gap: 6px; }
+            .add-btn, .preview-btn { padding: 8px 8px; font-size: 0.82rem; }
+        }
     </style>
 </head>
 
@@ -397,9 +544,11 @@
         <h1>卡拉OK神歡唱系統</h1>
         <p>成為卡拉OK神，不再只是夢想！</p>
         <div id="p2p-bar" style="margin-top: 12px; display: flex; flex-direction: column; align-items: center; gap: 8px;">
-            <div id="p2p-status-pill" style="display: inline-flex; align-items: center; gap: 8px; background: rgba(255,255,255,0.06); padding: 6px 14px; border-radius: 20px; font-size: 0.82rem; border: 1px solid rgba(255,255,255,0.12);">
+            <div id="p2p-status-pill" style="display: inline-flex; align-items: center; flex-wrap: wrap; justify-content: center; gap: 8px; background: rgba(255,255,255,0.06); padding: 6px 14px; border-radius: 20px; font-size: 0.82rem; border: 1px solid rgba(255,255,255,0.12);">
                 <span id="p2p-dot" style="width: 8px; height: 8px; border-radius: 50%; background: #ffb74d; display: inline-block;"></span>
                 <span id="p2p-status-text">尚未連線主機</span>
+                <button id="p2p-copy-room-btn" style="display:none; background:transparent; color:#03dac6; padding:2px 6px; font-size:0.75rem; border:1px solid rgba(3,218,198,0.4); border-radius:10px;" title="複製房號"><i class="fas fa-copy"></i></button>
+                <button id="p2p-share-btn" style="display:none; background:transparent; color:#bb86fc; padding:2px 6px; font-size:0.75rem; border:1px solid rgba(187,134,252,0.4); border-radius:10px;" title="分享邀請"><i class="fas fa-share-alt"></i></button>
                 <button id="p2p-change-room-btn" style="display:none; background:transparent; color:#bb86fc; padding:2px 6px; font-size:0.75rem; border:1px solid rgba(187,134,252,0.4); border-radius:10px;">換房號</button>
             </div>
             <div id="p2p-connect-box" style="display: flex; gap: 8px; width: 100%; max-width: 320px;">
@@ -420,19 +569,47 @@
         </div>
     </div>
 
+    <div id="now-playing-bar" class="now-playing-bar" style="display: none;">
+        <div class="now-playing-top">
+            <img id="np-thumb" src="image/LiyuChillGuy.svg" alt="">
+            <div class="now-playing-meta">
+                <div class="np-title" id="np-title">尚未播放歌曲</div>
+                <div class="np-sub">
+                    <span id="np-time">0:00 / 0:00</span>
+                    <span id="np-key-badge" style="color: var(--secondary);">原調</span>
+                </div>
+                <div class="compat-hint" id="np-compat-hint">
+                    <i class="fas fa-info-circle"></i> 相容模式（不支援升降 Key 與去人聲）
+                </div>
+            </div>
+        </div>
+        <input type="range" id="mobile-progress-slider" min="0" max="100" step="1" value="0" style="width: 100%; margin: 0;">
+    </div>
+
     <div class="tabs">
         <button class="tab-btn active" data-target="search-tab">
             <i class="fas fa-search"></i> 點歌
         </button>
+        <button class="tab-btn" data-target="fav-tab">
+            <i class="fas fa-heart"></i> 最愛
+        </button>
         <button class="tab-btn" id="admin-tab-btn" data-target="admin-tab">
-            <i class="fas fa-list"></i> 待播清單
+            <i class="fas fa-list"></i> 待播
         </button>
     </div>
 
     <div id="search-tab" class="tab-pane active">
         <div class="search-box">
-            <input type="text" id="q" placeholder="歌手、歌名...">
-            <button id="search-btn">搜尋</button>
+            <input type="text" id="q" placeholder="歌手、歌名或貼上網址...">
+            <button id="search-btn"><i class="fas fa-search"></i> 搜尋</button>
+        </div>
+
+        <div class="search-tags" id="mobile-search-tags">
+            <button type="button" class="search-tag-btn" data-tag="KTV"><i class="fas fa-microphone"></i> KTV</button>
+            <button type="button" class="search-tag-btn" data-tag="伴奏"><i class="fas fa-music"></i> 伴奏</button>
+            <button type="button" class="search-tag-btn" data-tag="去人聲"><i class="fas fa-volume-mute"></i> 去人聲</button>
+            <button type="button" class="search-tag-btn" data-tag="純音樂"><i class="fas fa-compact-disc"></i> 純音樂</button>
+            <button type="button" class="search-tag-btn" data-tag="歌詞版"><i class="fas fa-align-left"></i> 歌詞版</button>
         </div>
 
         <div id="loader" class="loader">
@@ -440,6 +617,12 @@
         </div>
 
         <div id="results" class="results"></div>
+    </div>
+
+    <div id="fav-tab" class="tab-pane">
+        <div id="mobile-fav-list" class="results">
+            <p style="text-align:center; color:#777;">尚無收藏歌曲</p>
+        </div>
     </div>
 
     <div id="admin-tab" class="tab-pane">
@@ -518,12 +701,46 @@
                     </button>
                 </div>
                 
-                <div class="admin-playback-controls" style="margin-bottom: 20px;">
+                <div class="admin-playback-controls" style="margin-bottom: 12px;">
                     <button class="btn-control" id="mobile-mode-btn" style="background: #3f51b5; color: white;" onclick="remoteToggleMode()">
                         <i class="fas fa-repeat"></i> <span id="mobile-mode-text">全曲循環</span>
                     </button>
+                    <button class="btn-control" id="mobile-echo-btn" style="background: #00796b; color: white;" onclick="remoteToggleEcho()">
+                        <i class="fas fa-microphone-alt"></i> 迴音
+                    </button>
+                    <button class="btn-control" id="mobile-autoplay-btn" style="background: #5d4037; color: white;" onclick="remoteToggleAutoplayIdle()">
+                        <i class="fas fa-infinity"></i> 公播
+                    </button>
                 </div>
             </div> <!-- End of admin-controls-container -->
+
+            <div class="danmaku-panel">
+                <div style="font-size: 0.85rem; color: var(--secondary); margin-bottom: 8px; font-weight: bold;">
+                    <i class="fas fa-comment-dots"></i> 傳送大螢幕互動彈幕
+                </div>
+                <div class="danmaku-quick-btns">
+                    <button class="danmaku-quick-btn" onclick="sendDanmaku('太神啦！', 'fas fa-bolt', '#ffd54f')">
+                        <i class="fas fa-bolt" style="color:#ffd54f;"></i>
+                        <span>太神啦</span>
+                    </button>
+                    <button class="danmaku-quick-btn" onclick="sendDanmaku('讚爆！', 'fas fa-thumbs-up', '#03dac6')">
+                        <i class="fas fa-thumbs-up" style="color:#03dac6;"></i>
+                        <span>讚爆</span>
+                    </button>
+                    <button class="danmaku-quick-btn" onclick="sendDanmaku('好好聽', 'fas fa-heart', '#ff4081')">
+                        <i class="fas fa-heart" style="color:#ff4081;"></i>
+                        <span>愛心</span>
+                    </button>
+                    <button class="danmaku-quick-btn" onclick="sendDanmaku('安可！', 'fas fa-star', '#bb86fc')">
+                        <i class="fas fa-star" style="color:#bb86fc;"></i>
+                        <span>安可</span>
+                    </button>
+                </div>
+                <div style="display: flex; gap: 8px;">
+                    <input type="text" id="danmaku-input" placeholder="輸入彈幕文字..." maxlength="30" style="padding: 8px 12px; font-size: 14px;">
+                    <button id="danmaku-send-btn" style="padding: 8px 14px;"><i class="fas fa-paper-plane"></i></button>
+                </div>
+            </div>
 
             <div id="admin-playlist">
                 <!-- Current playlist will be injected here -->
@@ -584,20 +801,48 @@
         const roomCodeInput = document.getElementById('room-code-input');
         const roomConnectBtn = document.getElementById('room-connect-btn');
 
+        const p2pCopyRoomBtn = document.getElementById('p2p-copy-room-btn');
+        const p2pShareBtn = document.getElementById('p2p-share-btn');
+        const npBar = document.getElementById('now-playing-bar');
+        const npThumb = document.getElementById('np-thumb');
+        const npTitle = document.getElementById('np-title');
+        const npTime = document.getElementById('np-time');
+        const npKeyBadge = document.getElementById('np-key-badge');
+        const npCompatHint = document.getElementById('np-compat-hint');
+        const mobileProgressSlider = document.getElementById('mobile-progress-slider');
+        const mobileFavList = document.getElementById('mobile-fav-list');
+        let currentPlaylistCache = [];
+        let mobileFavorites = JSON.parse(localStorage.getItem('karaoke_mobile_favorites') || '[]');
+        let isDraggingProgress = false;
+
+        function formatSec(sec) {
+            if (!sec || isNaN(sec)) return '0:00';
+            const m = Math.floor(sec / 60);
+            const s = Math.floor(sec % 60);
+            return `${m}:${s.toString().padStart(2, '0')}`;
+        }
+
         function setP2PStatus(state, text) {
             p2pStatusText.innerText = text;
             if (state === 'connected') {
                 p2pDot.style.background = '#03dac6';
                 p2pConnectBox.style.display = 'none';
                 p2pChangeRoomBtn.style.display = 'inline-block';
+                p2pCopyRoomBtn.style.display = 'inline-block';
+                p2pShareBtn.style.display = 'inline-block';
+                npBar.style.display = 'block';
             } else if (state === 'connecting') {
                 p2pDot.style.background = '#ffb74d';
                 p2pConnectBox.style.display = 'flex';
                 p2pChangeRoomBtn.style.display = 'none';
+                p2pCopyRoomBtn.style.display = 'none';
+                p2pShareBtn.style.display = 'none';
             } else {
                 p2pDot.style.background = '#cf6679';
                 p2pConnectBox.style.display = 'flex';
                 p2pChangeRoomBtn.style.display = 'none';
+                p2pCopyRoomBtn.style.display = 'none';
+                p2pShareBtn.style.display = 'none';
             }
         }
 
@@ -644,8 +889,21 @@
                 hostConn.on('data', (msg) => {
                     if (!msg || !msg.type) return;
                     if (msg.type === 'state_sync') {
-                        renderAdminPlaylist(msg.playlist || [], msg.currentIndex !== undefined ? msg.currentIndex : -1);
+                        currentPlaylistCache = msg.playlist || [];
+                        renderAdminPlaylist(currentPlaylistCache, msg.currentIndex !== undefined ? msg.currentIndex : -1);
                         if (msg.status) {
+                            npTitle.innerText = msg.status.title || '尚未播放歌曲';
+                            if (msg.status.thumbnail) npThumb.src = msg.status.thumbnail;
+                            npTime.innerText = `${formatSec(msg.status.currentTime)} / ${formatSec(msg.status.duration)}`;
+                            const pShift = msg.status.pitchShift || 0;
+                            npKeyBadge.innerText = pShift === 0 ? '原調' : (pShift > 0 ? `+${pShift} Key` : `${pShift} Key`);
+                            npCompatHint.style.display = msg.status.playerMode === 'iframe' ? 'block' : 'none';
+
+                            if (mobileProgressSlider && !isDraggingProgress) {
+                                mobileProgressSlider.max = Math.max(1, Math.floor(msg.status.duration || 100));
+                                mobileProgressSlider.value = Math.floor(msg.status.currentTime || 0);
+                            }
+
                             const volSlider = document.getElementById('remote-volume');
                             if (volSlider && !volSlider.matches(':active') && msg.status.volume !== undefined) {
                                 volSlider.value = msg.status.volume;
@@ -653,6 +911,10 @@
                             if (msg.status.playbackMode) {
                                 updateModeButtonUI(msg.status.playbackMode);
                             }
+                            const echoBtn = document.getElementById('mobile-echo-btn');
+                            if (echoBtn) echoBtn.classList.toggle('active-feature', !!msg.status.echoEnabled);
+                            const autoBtn = document.getElementById('mobile-autoplay-btn');
+                            if (autoBtn) autoBtn.classList.toggle('active-feature', !!msg.status.autoplayIdle);
                         }
                     } else if (msg.type === 'search_result' && msg.reqId) {
                         const resolver = pendingSearchRequests.get(msg.reqId);
@@ -690,6 +952,57 @@
             p2pConnectBox.style.display = 'flex';
             roomCodeInput.focus();
         };
+
+        p2pCopyRoomBtn.onclick = () => {
+            if (!currentRoomCode) return;
+            navigator.clipboard.writeText(currentRoomCode).then(() => {
+                showToast(`已複製房號 ${currentRoomCode}`);
+            }).catch(() => {});
+        };
+
+        p2pShareBtn.onclick = async () => {
+            if (!currentRoomCode) return;
+            const shareUrl = `${location.origin}${location.pathname}?room=${currentRoomCode}`;
+            if (navigator.share) {
+                try {
+                    await navigator.share({
+                        title: '卡拉OK神歡唱系統 - 手機點歌',
+                        text: `快來一起點歌！房間代碼：${currentRoomCode}`,
+                        url: shareUrl,
+                    });
+                    return;
+                } catch (e) {}
+            }
+            if (navigator.clipboard) {
+                navigator.clipboard.writeText(shareUrl).then(() => {
+                    showToast('已複製房間邀請連結');
+                }).catch(() => {});
+            }
+        };
+
+        if (mobileProgressSlider) {
+            mobileProgressSlider.addEventListener('touchstart', () => { isDraggingProgress = true; });
+            mobileProgressSlider.addEventListener('mousedown', () => { isDraggingProgress = true; });
+            mobileProgressSlider.addEventListener('change', (e) => {
+                isDraggingProgress = false;
+                if (!isAdmin) {
+                    alert('拖曳進度需要管理員權限，請先點右上角解鎖管理員模式。');
+                    return;
+                }
+                try { sendP2P({ type: 'seek_to', time: parseFloat(e.target.value) }); } catch (err) {}
+            });
+        }
+
+        document.querySelectorAll('#mobile-search-tags .search-tag-btn').forEach((tagBtn) => {
+            tagBtn.onclick = () => {
+                const tag = tagBtn.getAttribute('data-tag');
+                if (!tag) return;
+                const cur = q.value.trim();
+                if (!cur.includes(tag)) q.value = cur ? `${cur} ${tag}` : tag;
+                if (cur) search();
+                else q.focus();
+            };
+        });
 
         // 從 URL 參數 ?room=XXXXXX 或上次記憶自動連線
         const urlParams = new URLSearchParams(location.search);
@@ -759,6 +1072,8 @@
                 document.getElementById(target).classList.add('active');
                 if (target === 'admin-tab') {
                     loadPlaylist();
+                } else if (target === 'fav-tab') {
+                    renderMobileFavorites();
                 }
             };
         });
@@ -800,38 +1115,7 @@
 
                 if (list && list.length > 0) {
                     list.forEach(item => {
-                        const card = document.createElement('div');
-                        card.className = 'card';
-                        const img = document.createElement('img');
-                        img.src = item.thumbnail;
-                        img.alt = '';
-
-                        const infoDiv = document.createElement('div');
-                        infoDiv.className = 'info';
-                        const titleDiv = document.createElement('div');
-                        titleDiv.className = 'title';
-                        titleDiv.innerText = item.title;
-
-                        const btnGroup = document.createElement('div');
-                        btnGroup.className = 'btn-group';
-
-                        const addBtn = document.createElement('button');
-                        addBtn.className = 'add-btn';
-                        addBtn.innerHTML = '<i class="fas fa-plus"></i> 點歌';
-                        addBtn.onclick = () => add(item.id, item.title, item.thumbnail);
-
-                        const previewBtn = document.createElement('button');
-                        previewBtn.className = 'preview-btn';
-                        previewBtn.innerHTML = '<i class="fas fa-play-circle"></i> 開啟';
-                        previewBtn.onclick = () => window.open(`https://www.youtube.com/watch?v=${item.id}`, '_blank');
-
-                        btnGroup.appendChild(addBtn);
-                        btnGroup.appendChild(previewBtn);
-                        infoDiv.appendChild(titleDiv);
-                        infoDiv.appendChild(btnGroup);
-                        card.appendChild(img);
-                        card.appendChild(infoDiv);
-                        results.appendChild(card);
+                        results.appendChild(buildSongCard(item));
                     });
                 } else {
                     results.innerHTML = '<p style="text-align:center">找不到結果（可直接貼上 YouTube 網址點歌）</p>';
@@ -843,10 +1127,96 @@
             }
         }
 
-        async function add(id, title, thumb) {
+        function isMobileFav(id) {
+            return mobileFavorites.some(f => f.id === id);
+        }
+
+        function toggleMobileFavorite(item, btnEl) {
+            const idx = mobileFavorites.findIndex(f => f.id === item.id);
+            if (idx === -1) {
+                mobileFavorites.push({ id: item.id, title: item.title, thumbnail: item.thumbnail });
+                if (btnEl) {
+                    btnEl.classList.add('active');
+                    btnEl.innerHTML = '<i class="fas fa-heart"></i>';
+                }
+                showToast('已加入我的最愛');
+            } else {
+                mobileFavorites.splice(idx, 1);
+                if (btnEl) {
+                    btnEl.classList.remove('active');
+                    btnEl.innerHTML = '<i class="far fa-heart"></i>';
+                }
+                showToast('已從最愛移除');
+            }
+            localStorage.setItem('karaoke_mobile_favorites', JSON.stringify(mobileFavorites));
+            renderMobileFavorites();
+        }
+
+        function buildSongCard(item) {
+            const card = document.createElement('div');
+            card.className = 'card';
+            const img = document.createElement('img');
+            img.src = item.thumbnail;
+            img.alt = '';
+
+            const infoDiv = document.createElement('div');
+            infoDiv.className = 'info';
+            const titleDiv = document.createElement('div');
+            titleDiv.className = 'title';
+            titleDiv.innerText = item.title;
+
+            const btnGroup = document.createElement('div');
+            btnGroup.className = 'btn-group';
+
+            const addBtn = document.createElement('button');
+            addBtn.className = 'add-btn';
+            addBtn.innerHTML = '<i class="fas fa-plus"></i> 點歌';
+            addBtn.onclick = () => add(item.id, item.title, item.thumbnail, false);
+
+            const insertBtn = document.createElement('button');
+            insertBtn.className = 'preview-btn';
+            insertBtn.innerHTML = '<i class="fas fa-level-up-alt"></i> 插播';
+            insertBtn.onclick = () => add(item.id, item.title, item.thumbnail, true);
+
+            const favBtn = document.createElement('button');
+            const faved = isMobileFav(item.id);
+            favBtn.className = `btn-fav-card ${faved ? 'active' : ''}`;
+            favBtn.title = '收藏';
+            favBtn.innerHTML = `<i class="${faved ? 'fas' : 'far'} fa-heart"></i>`;
+            favBtn.onclick = () => toggleMobileFavorite(item, favBtn);
+
+            btnGroup.appendChild(addBtn);
+            btnGroup.appendChild(insertBtn);
+            btnGroup.appendChild(favBtn);
+            infoDiv.appendChild(titleDiv);
+            infoDiv.appendChild(btnGroup);
+            card.appendChild(img);
+            card.appendChild(infoDiv);
+            return card;
+        }
+
+        function renderMobileFavorites() {
+            if (!mobileFavList) return;
+            if (mobileFavorites.length === 0) {
+                mobileFavList.innerHTML = '<p style="text-align:center; color:#777;">尚無收藏歌曲，點歌曲右側愛心即可加入！</p>';
+                return;
+            }
+            mobileFavList.innerHTML = '';
+            mobileFavorites.forEach((item) => {
+                mobileFavList.appendChild(buildSongCard(item));
+            });
+        }
+
+        async function add(id, title, thumb, asInsertNext = false) {
+            if (currentPlaylistCache.some(s => s.id === id)) {
+                if (!confirm(`「${title}」已在待播清單中，確定要重複加入嗎？`)) return;
+            }
             try {
-                sendP2P({ type: 'add_song', item: { id, title, thumbnail: thumb } });
-                showToast();
+                sendP2P({
+                    type: asInsertNext ? 'add_song_next' : 'add_song',
+                    item: { id, title, thumbnail: thumb }
+                });
+                showToast(asInsertNext ? '已插播至下一首' : '已加入待播清單');
             } catch (e) {
                 alert('請先連線到主機房間再點歌');
             }
@@ -879,10 +1249,11 @@
                 if (isAdmin) {
                     adminBtnsHtml = `
                     <div class="admin-btns">
-                        <button class="btn-mini btn-play-now" onclick="playIdx(${index})" title="立即播放">播</button>
-                        <button class="btn-mini btn-up" onclick="reorder(${index}, ${index - 1})" ${index === 0 ? 'disabled' : ''}>↑</button>
-                        <button class="btn-mini btn-down" onclick="reorder(${index}, ${index + 1})" ${index === pl.length - 1 ? 'disabled' : ''}>↓</button>
-                        <button class="btn-mini btn-del" onclick="del(${index})"><i class="fas fa-trash-alt"></i></button>
+                        <button class="btn-mini" style="background: #ff9800; color: black;" onclick="insertNext(${index})" title="插播（排到下一首）"><i class="fas fa-level-up-alt"></i></button>
+                        <button class="btn-mini btn-play-now" onclick="playIdx(${index})" title="立即播放"><i class="fas fa-play"></i></button>
+                        <button class="btn-mini btn-up" onclick="reorder(${index}, ${index - 1})" ${index === 0 ? 'disabled' : ''} title="上移"><i class="fas fa-arrow-up"></i></button>
+                        <button class="btn-mini btn-down" onclick="reorder(${index}, ${index + 1})" ${index === pl.length - 1 ? 'disabled' : ''} title="下移"><i class="fas fa-arrow-down"></i></button>
+                        <button class="btn-mini btn-del" onclick="del(${index})" title="移除"><i class="fas fa-trash-alt"></i></button>
                     </div>`;
                 }
 
@@ -978,8 +1349,45 @@
             }
         }
 
+        async function insertNext(index) {
+            try {
+                sendP2P({ type: 'insert_next', index });
+                showToast('已插播至下一首');
+            } catch (e) { alert('插播失敗'); }
+        }
+
         async function remoteSeek(delta) {
             try { sendP2P({ type: 'seek', delta }); } catch (e) {}
+        }
+
+        async function remoteToggleEcho() {
+            try { sendP2P({ type: 'toggle_echo' }); } catch (e) {}
+        }
+
+        async function remoteToggleAutoplayIdle() {
+            try { sendP2P({ type: 'toggle_autoplay_idle' }); } catch (e) {}
+        }
+
+        function sendDanmaku(text, icon = 'fas fa-bolt', color = '#bb86fc') {
+            try {
+                sendP2P({ type: 'danmaku', text, icon, color });
+                showToast('彈幕已送出！');
+            } catch (e) {
+                alert('請先連線到主機房間');
+            }
+        }
+
+        const danmakuInput = document.getElementById('danmaku-input');
+        const danmakuSendBtn = document.getElementById('danmaku-send-btn');
+        if (danmakuSendBtn && danmakuInput) {
+            const submitDanmaku = () => {
+                const txt = danmakuInput.value.trim();
+                if (!txt) return;
+                sendDanmaku(txt, 'fas fa-comment-dots', '#03dac6');
+                danmakuInput.value = '';
+            };
+            danmakuSendBtn.onclick = submitDanmaku;
+            danmakuInput.onkeypress = (e) => { if (e.key === 'Enter') submitDanmaku(); };
         }
 
         refreshBtn.onclick = loadPlaylist;
@@ -1003,7 +1411,8 @@
             if (e.target == previewModal) closePreviewModal();
         };
 
-        function showToast() {
+        function showToast(msg = '已加入待播清單') {
+            toast.innerText = msg;
             toast.style.display = 'block';
             setTimeout(() => {
                 toast.style.display = 'none';
