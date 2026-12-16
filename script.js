@@ -2308,20 +2308,18 @@ function captureLocalVideoThumbnail(videoUrl, onCaptured) {
     const tempVideo = document.createElement('video');
     tempVideo.muted = true;
     tempVideo.playsInline = true;
-    tempVideo.preload = 'metadata';
+    tempVideo.preload = 'auto';
     tempVideo.src = videoUrl;
 
+    let done = false;
     const cleanup = () => {
+        if (done) return;
+        done = true;
         tempVideo.removeAttribute('src');
         tempVideo.load();
     };
 
-    tempVideo.addEventListener('loadeddata', () => {
-        const targetTime = isFinite(tempVideo.duration) && tempVideo.duration > 1 ? 1 : 0;
-        tempVideo.currentTime = targetTime;
-    }, { once: true });
-
-    tempVideo.addEventListener('seeked', () => {
+    const drawCurrentFrame = () => {
         try {
             const canvas = document.createElement('canvas');
             canvas.width = 160;
@@ -2337,8 +2335,18 @@ function captureLocalVideoThumbnail(videoUrl, onCaptured) {
         } finally {
             cleanup();
         }
+    };
+
+    tempVideo.addEventListener('loadeddata', () => {
+        const targetTime = isFinite(tempVideo.duration) && tempVideo.duration > 1 ? 1 : 0;
+        if (targetTime === 0) {
+            drawCurrentFrame();
+        } else {
+            tempVideo.currentTime = targetTime;
+        }
     }, { once: true });
 
+    tempVideo.addEventListener('seeked', drawCurrentFrame, { once: true });
     tempVideo.addEventListener('error', cleanup, { once: true });
 }
 
@@ -2358,7 +2366,9 @@ if (localFileBtn && localFileInput) {
                 localUrl: localUrl,
             };
             addToPlaylist(item, { skipDuplicateConfirm: true });
-            if (file.type && file.type.startsWith('video/')) {
+            const isVideoFile = (file.type && file.type.startsWith('video/')) ||
+                /\.(mp4|webm|mkv|mov|avi|m4v|ogv|ts|flv|wmv)$/i.test(file.name);
+            if (isVideoFile) {
                 captureLocalVideoThumbnail(localUrl, (thumbDataUrl) => {
                     item.thumbnail = thumbDataUrl;
                     renderPlaylist();
