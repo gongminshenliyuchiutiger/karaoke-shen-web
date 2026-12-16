@@ -600,10 +600,28 @@ video {
 
 footer {
   margin-top: auto;
-  padding: 10px 0;
+  padding: 6px 0;
   text-align: center;
   color: rgba(255, 255, 255, 0.3);
-  font-size: 0.8rem;
+  font-size: 0.76rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.footer-fb-link {
+  color: rgba(255, 255, 255, 0.42);
+  text-decoration: none;
+  font-size: 0.75rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  transition: color 0.2s ease;
+}
+
+.footer-fb-link:hover {
+  color: rgba(255, 255, 255, 0.78);
 }
 
 /* Inside Sidebar Search */
@@ -1540,6 +1558,30 @@ body.is-fullscreen-mode #app,
 #app:has(#video-wrapper.pseudo-fullscreen) {
     animation: none !important;
     transform: none !important;
+}
+
+/* 全螢幕時將「下一首」提示置頂懸浮於畫面頂部中央 */
+body.is-fullscreen-mode #next-song-prompt {
+    position: fixed !important;
+    top: 14px !important;
+    left: 50% !important;
+    transform: translateX(-50%) !important;
+    z-index: 100005 !important;
+    max-width: calc(100vw - 140px) !important;
+    width: auto !important;
+    margin: 0 !important;
+    padding: 7px 16px !important;
+    background: rgba(18, 18, 18, 0.72) !important;
+    backdrop-filter: blur(10px) !important;
+    -webkit-backdrop-filter: blur(10px) !important;
+    border: 1px solid rgba(3, 218, 198, 0.35) !important;
+    border-radius: 999px !important;
+    font-size: 0.88rem !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    pointer-events: none;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5);
 }
 
 #video-wrapper.pseudo-fullscreen {
