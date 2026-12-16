@@ -199,17 +199,31 @@
 
     <!-- Settings Modal (PC) -->
     <div id="settings-modal" style="display: none; position: fixed; z-index: 9999; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8);">
-      <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); background: #1e1e1e; padding: 25px; border-radius: 12px; width: 90%; max-width: 400px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); border: 1px solid rgba(187,134,252,0.2);">
-        <h2 style="color: #bb86fc; margin-top: 0; margin-bottom: 20px; font-size: 1.5rem;"><i class="fas fa-key"></i> 系統設定</h2>
+      <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); background: #1e1e1e; padding: 25px; border-radius: 12px; width: 90%; max-width: 420px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); border: 1px solid rgba(187,134,252,0.2);">
+        <h2 style="color: #bb86fc; margin-top: 0; margin-bottom: 18px; font-size: 1.45rem;"><i class="fas fa-cog"></i> 系統設定</h2>
         <label for="pc-admin-pass" style="color: #e0e0e0; font-size: 0.95rem;">手機端管理員密碼：</label>
-        <div style="display: flex; gap: 10px; margin-top: 10px;">
-          <input type="password" id="pc-admin-pass" placeholder="(預設為空：允許所有人進入)" style="flex: 1; padding: 10px; border-radius: 8px; border: 1px solid #444; background: #121212; color: white; font-size: 1rem;">
-          <button id="save-settings-btn" style="background: #bb86fc; color: #000; border: none; padding: 10px 20px; border-radius: 8px; font-weight: bold; cursor: pointer;">儲存</button>
+        <div style="display: flex; gap: 10px; margin-top: 8px;">
+          <input type="password" id="pc-admin-pass" placeholder="(預設為空：允許所有人進入)" style="flex: 1; padding: 10px; border-radius: 8px; border: 1px solid #444; background: #121212; color: white; font-size: 0.95rem;">
+          <button id="save-settings-btn" style="background: #bb86fc; color: #000; border: none; padding: 10px 18px; border-radius: 8px; font-weight: bold; cursor: pointer;">儲存</button>
         </div>
-        <p style="font-size: 0.85rem; color: #888; margin-top: 15px; line-height: 1.4;">
-          如果不填寫密碼（空白），任何開啟手機端網頁的人都能解鎖管理員面板（控制切歌、音量等）。<br><br>
-          <span style="color: #cf6679;">【提示】公開場合建議設定密碼。</span>
+        <p style="font-size: 0.82rem; color: #888; margin-top: 10px; line-height: 1.4;">
+          如果不填寫密碼（空白），任何開啟手機端網頁的人都能解鎖管理員面板。<span style="color: #cf6679;">公開場合建議設定密碼。</span>
         </p>
+
+        <hr style="border: none; border-top: 1px solid rgba(255,255,255,0.1); margin: 16px 0;">
+
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px;">
+          <label for="cache-enabled-toggle" style="color: #e0e0e0; font-size: 0.92rem; cursor: pointer; display: flex; align-items: center; gap: 8px;">
+            <i class="fas fa-save" style="color: #03dac6;"></i>
+            <span>網頁自動暫存（保留待播清單與設定）</span>
+          </label>
+          <input type="checkbox" id="cache-enabled-toggle" checked style="width: 18px; height: 18px; accent-color: #03dac6; cursor: pointer;">
+        </div>
+
+        <button id="clear-all-cache-btn" style="width: 100%; background: rgba(207, 102, 121, 0.16); color: #cf6679; border: 1px solid rgba(207, 102, 121, 0.5); padding: 10px 16px; border-radius: 8px; font-weight: bold; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px;">
+          <i class="fas fa-broom"></i> 一鍵清除全部網頁暫存
+        </button>
+
         <button id="close-settings" style="position: absolute; top: 15px; right: 15px; background: transparent; border: none; color: #888; font-size: 1.5rem; cursor: pointer;">&times;</button>
       </div>
     </div>

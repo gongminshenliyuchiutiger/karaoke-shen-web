@@ -480,6 +480,7 @@ function js_reorder_playlist(fromIdx, toIdx) {
 
     renderPlaylist();
     updateNextSongPrompt();
+    saveAppCache();
     broadcastP2PState();
 }
 
@@ -797,11 +798,16 @@ async function initP2PHost(forceNewRoom = false) {
         return;
     }
 
-    if (forceNewRoom || !sessionStorage.getItem('karaoke_room_code')) {
+    const storedRoom = isCacheEnabled()
+        ? localStorage.getItem('karaoke_room_code')
+        : sessionStorage.getItem('karaoke_room_code');
+
+    if (forceNewRoom || !storedRoom) {
         p2pRoomCode = generateRoomCode();
+        if (isCacheEnabled()) localStorage.setItem('karaoke_room_code', p2pRoomCode);
         sessionStorage.setItem('karaoke_room_code', p2pRoomCode);
     } else {
-        p2pRoomCode = sessionStorage.getItem('karaoke_room_code');
+        p2pRoomCode = storedRoom;
     }
 
     let baseOrigin = location.origin;
@@ -1056,6 +1062,7 @@ function toggleAutoplayIdle() {
     isAutoplayIdle = !isAutoplayIdle;
     const btn = document.getElementById('autoplay-idle-btn');
     if (btn) btn.classList.toggle('active-feature', isAutoplayIdle);
+    saveAppCache();
     broadcastP2PState();
 }
 
@@ -1347,6 +1354,7 @@ function displayResults(results, append = false) {
 // Volume control
 volumeSlider.addEventListener('input', (e) => {
     setVolumeAll(e.target.value);
+    saveAppCache();
 });
 
 // Skip button
@@ -1435,6 +1443,7 @@ clearPlaylistBtn.addEventListener('click', () => {
         stopAllPlayers();
         nowPlayingTitle.innerText = '尚未播放歌曲';
         renderPlaylist();
+        saveAppCache();
         broadcastP2PState();
     }
 });
@@ -1470,6 +1479,7 @@ function insertNextSong(index) {
     playlist.splice(targetIdx, 0, item);
     renderPlaylist();
     updateNextSongPrompt();
+    saveAppCache();
     showToast(item, '已插播至下一首');
     broadcastP2PState();
 }
@@ -1488,6 +1498,7 @@ function addToPlaylist(item, options = {}) {
 
     renderPlaylist();
     updateNextSongPrompt();
+    saveAppCache();
     showToast(item, insertNext ? '已插播至下一首' : '已加入待播清單');
     playDingDong();
     if (currentIndex === -1) {
@@ -1667,6 +1678,7 @@ function removeFromPlaylist(index) {
     }
     renderPlaylist();
     updateNextSongPrompt();
+    saveAppCache();
 }
 
 async function playSong(index) {
@@ -1678,6 +1690,7 @@ async function playSong(index) {
     nowPlayingTitle.innerText = `正在播放：${item.title}`;
     renderPlaylist();
     updateNextSongPrompt();
+    saveAppCache();
     addToHistory(item);
 
     // Reset player state completely
@@ -2049,12 +2062,110 @@ const settingsModal = document.getElementById('settings-modal');
 const closeSettings = document.getElementById('close-settings');
 const saveSettingsBtn = document.getElementById('save-settings-btn');
 const pcAdminPass = document.getElementById('pc-admin-pass');
+const cacheEnabledToggle = document.getElementById('cache-enabled-toggle');
+const clearAllCacheBtn = document.getElementById('clear-all-cache-btn');
+
+function isCacheEnabled() {
+    return localStorage.getItem('karaoke_cache_enabled') !== 'false';
+}
+
+function saveAppCache() {
+    if (!isCacheEnabled()) return;
+    try {
+        const persistablePlaylist = playlist.filter(item => !item.isLocalFile);
+        localStorage.setItem('karaoke_playlist', JSON.stringify(persistablePlaylist));
+        localStorage.setItem('karaoke_current_index', String(currentIndex));
+        localStorage.setItem('karaoke_playback_mode', playbackMode);
+        localStorage.setItem('karaoke_volume', String(player.volume));
+        localStorage.setItem('karaoke_autoplay_idle', isAutoplayIdle ? 'true' : 'false');
+    } catch (e) {}
+}
+
+function loadAppCache() {
+    if (!isCacheEnabled()) return;
+    try {
+        const savedPl = JSON.parse(localStorage.getItem('karaoke_playlist') || '[]');
+        if (Array.isArray(savedPl) && savedPl.length > 0) {
+            playlist = savedPl;
+            const savedIdx = parseInt(localStorage.getItem('karaoke_current_index') || '-1', 10);
+            if (!isNaN(savedIdx) && savedIdx >= 0 && savedIdx < playlist.length) {
+                currentIndex = savedIdx;
+                nowPlayingTitle.innerText = `已恢復：${playlist[currentIndex].title}（點擊清單歌曲即可續播）`;
+            }
+            renderPlaylist();
+            updateNextSongPrompt();
+        }
+        const savedVol = parseFloat(localStorage.getItem('karaoke_volume'));
+        if (!isNaN(savedVol) && savedVol >= 0 && savedVol <= 1) {
+            setVolumeAll(savedVol);
+        }
+        const savedMode = localStorage.getItem('karaoke_playback_mode');
+        if (savedMode && ['loop', 'repeat', 'shuffle'].includes(savedMode)) {
+            js_set_playback_mode(savedMode);
+        }
+        const savedAutoIdle = localStorage.getItem('karaoke_autoplay_idle') === 'true';
+        if (savedAutoIdle !== isAutoplayIdle) {
+            toggleAutoplayIdle();
+        }
+    } catch (e) {}
+}
+
+function clearAllAppCache() {
+    if (!confirm('確定要一鍵清除所有網頁暫存嗎？\n（包含：待播清單、我的最愛、播放記錄、房號與密碼設定）')) {
+        return;
+    }
+    const keysToRemove = [];
+    for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (k && k.startsWith('karaoke_')) keysToRemove.push(k);
+    }
+    keysToRemove.forEach(k => localStorage.removeItem(k));
+    sessionStorage.removeItem('karaoke_room_code');
+
+    playlist = [];
+    favorites = [];
+    history = [];
+    currentIndex = -1;
+    isAutoplayIdle = false;
+    const autoBtn = document.getElementById('autoplay-idle-btn');
+    if (autoBtn) autoBtn.classList.remove('active-feature');
+    stopAllPlayers();
+    nowPlayingTitle.innerText = '尚未播放歌曲';
+    if (pcAdminPass) pcAdminPass.value = '';
+    renderPlaylist();
+    renderFavorites();
+    renderHistory();
+    updateNextSongPrompt();
+    initP2PHost(true);
+    broadcastP2PState();
+    alert('已清除所有網頁暫存！');
+    if (settingsModal) settingsModal.style.display = 'none';
+}
 
 if (settingsBtn) {
     settingsBtn.addEventListener('click', () => {
         if (pcAdminPass) pcAdminPass.value = localStorage.getItem('karaoke_admin_pass') || '';
+        if (cacheEnabledToggle) cacheEnabledToggle.checked = isCacheEnabled();
         if (settingsModal) settingsModal.style.display = 'block';
     });
+}
+
+if (cacheEnabledToggle) {
+    cacheEnabledToggle.addEventListener('change', () => {
+        localStorage.setItem('karaoke_cache_enabled', cacheEnabledToggle.checked ? 'true' : 'false');
+        if (cacheEnabledToggle.checked) {
+            saveAppCache();
+            if (p2pRoomCode) localStorage.setItem('karaoke_room_code', p2pRoomCode);
+        } else {
+            localStorage.removeItem('karaoke_playlist');
+            localStorage.removeItem('karaoke_current_index');
+            localStorage.removeItem('karaoke_room_code');
+        }
+    });
+}
+
+if (clearAllCacheBtn) {
+    clearAllCacheBtn.addEventListener('click', clearAllAppCache);
 }
 
 if (closeSettings) {
@@ -2072,6 +2183,8 @@ if (saveSettingsBtn) {
         if (settingsModal) settingsModal.style.display = 'none';
     });
 }
+
+loadAppCache();
 
 // --- 本機影片/音檔匯入（免伺服器 100% 支援升降 Key、去人聲與迴音）---
 const localFileBtn = document.getElementById('local-file-btn');

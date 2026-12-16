@@ -620,6 +620,12 @@
     </div>
 
     <div id="fav-tab" class="tab-pane">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+            <span style="font-size: 0.9rem; color: #aaa;"><i class="fas fa-heart" style="color: #ff4081;"></i> 手機收藏歌單</span>
+            <button id="mobile-clear-cache-btn" style="background: rgba(207,102,121,0.16); color: #cf6679; border: 1px solid rgba(207,102,121,0.45); padding: 6px 12px; font-size: 0.78rem; border-radius: 8px; display: inline-flex; align-items: center; gap: 5px;">
+                <i class="fas fa-broom"></i> 一鍵清除暫存
+            </button>
+        </div>
         <div id="mobile-fav-list" class="results">
             <p style="text-align:center; color:#777;">尚無收藏歌曲</p>
         </div>
@@ -1131,6 +1137,18 @@
             } finally {
                 loader.style.display = 'none';
             }
+        }
+
+        const mobileClearCacheBtn = document.getElementById('mobile-clear-cache-btn');
+        if (mobileClearCacheBtn) {
+            mobileClearCacheBtn.onclick = () => {
+                if (!confirm('確定要清除手機端暫存（含記憶的房號與手機收藏歌單）嗎？')) return;
+                localStorage.removeItem('karaoke_mobile_favorites');
+                localStorage.removeItem('karaoke_last_room');
+                mobileFavorites = [];
+                renderMobileFavorites();
+                showToast('已清除手機端暫存');
+            };
         }
 
         function isMobileFav(id) {
