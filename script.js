@@ -588,10 +588,72 @@ if (exitFullscreenFab) {
     exitFullscreenFab.addEventListener('click', js_toggle_fullscreen);
 }
 
+let neonFxRafId = null;
+let neonFxActive = false;
+let fxAnalyser = null;
+let fxDataArray = null;
+let smoothedEnergy = 0.25;
+
+function updateNeonFxFrame(timestamp) {
+    if (!neonFxActive) return;
+    const wrapper = document.getElementById('video-wrapper');
+    if (!wrapper) return;
+
+    let rawEnergy = 0;
+    const status = getStatusObject();
+    const vol = Math.max(0.05, status.volume || 0);
+
+    if (activePlayerMode === 'video' && fxAnalyser && fxDataArray && status.isPlaying) {
+        fxAnalyser.getByteFrequencyData(fxDataArray);
+        // 偏重低頻重拍前 8 個 bin，讓波動更有節奏感
+        let sum = 0;
+        const bins = Math.min(10, fxDataArray.length);
+        for (let i = 0; i < bins; i++) {
+            sum += fxDataArray[i];
+        }
+        rawEnergy = Math.min(1, (sum / (bins * 255)) * 1.45 * (0.4 + vol * 0.6));
+    } else if (status.isPlaying) {
+        // 相容模式或無音訊分析器時，依音量與多頻律動模擬重拍波動
+        const t = timestamp * 0.004;
+        const beat = Math.pow((Math.sin(t * 2.2) + 1) * 0.5, 2) * 0.55
+            + ((Math.sin(t * 5.1) + 1) * 0.5) * 0.3
+            + ((Math.cos(t * 1.3) + 1) * 0.5) * 0.15;
+        rawEnergy = Math.min(1, beat * (0.25 + vol * 0.75));
+    } else {
+        // 暫停時柔和低能量呼吸
+        rawEnergy = 0.12 + ((Math.sin(timestamp * 0.002) + 1) * 0.5) * 0.1;
+    }
+
+    // 快速上升、平滑衰減，呈現打擊樂鼓點感
+    if (rawEnergy > smoothedEnergy) {
+        smoothedEnergy = smoothedEnergy * 0.45 + rawEnergy * 0.55;
+    } else {
+        smoothedEnergy = smoothedEnergy * 0.86 + rawEnergy * 0.14;
+    }
+
+    // 全光譜彩虹色相隨時間與音量能量連續流動 (0° ~ 360°)
+    const hueShift = (timestamp * 0.06 + smoothedEnergy * 120) % 360;
+    wrapper.style.setProperty('--fx-energy', smoothedEnergy.toFixed(3));
+    wrapper.style.setProperty('--fx-hue', hueShift.toFixed(1));
+
+    neonFxRafId = requestAnimationFrame(updateNeonFxFrame);
+}
+
 function js_toggle_performance_fx() {
     const wrapper = document.getElementById('video-wrapper');
     if (wrapper) {
-        wrapper.classList.toggle('performance-fx');
+        const isOn = wrapper.classList.toggle('performance-fx');
+        neonFxActive = isOn;
+        const topFxBtn = document.getElementById('top-fx-btn');
+        if (topFxBtn) topFxBtn.classList.toggle('active-feature', isOn);
+
+        if (isOn) {
+            if (neonFxRafId) cancelAnimationFrame(neonFxRafId);
+            neonFxRafId = requestAnimationFrame(updateNeonFxFrame);
+        } else {
+            if (neonFxRafId) cancelAnimationFrame(neonFxRafId);
+            neonFxRafId = null;
+        }
     }
 }
 
@@ -1062,6 +1124,8 @@ function toggleAutoplayIdle() {
     isAutoplayIdle = !isAutoplayIdle;
     const btn = document.getElementById('autoplay-idle-btn');
     if (btn) btn.classList.toggle('active-feature', isAutoplayIdle);
+    const topAutoBtn = document.getElementById('top-autoplay-btn');
+    if (topAutoBtn) topAutoBtn.classList.toggle('active-feature', isAutoplayIdle);
     saveAppCache();
     broadcastP2PState();
 }
@@ -1212,6 +1276,11 @@ async function initAudio() {
 
         reverbConvolver = audioCtx.createConvolver();
         reverbConvolver.buffer = createReverbBuffer(audioCtx);
+
+        fxAnalyser = audioCtx.createAnalyser();
+        fxAnalyser.fftSize = 64;
+        fxDataArray = new Uint8Array(fxAnalyser.frequencyBinCount);
+        postVocalBus.connect(fxAnalyser);
 
         postVocalBus.connect(echoDryGain);
         echoDryGain.connect(audioCtx.destination);
@@ -1788,6 +1857,16 @@ function playNext() {
     }
 }
 
+function syncTopModeIcon() {
+    const topModeBtn = document.getElementById('top-mode-btn');
+    if (!topModeBtn) return;
+    const icon = topModeBtn.querySelector('i');
+    if (!icon) return;
+    if (playbackMode === 'loop') icon.className = 'fas fa-repeat';
+    else if (playbackMode === 'repeat') icon.className = 'fas fa-redo-alt';
+    else icon.className = 'fas fa-random';
+}
+
 function togglePlaybackMode() {
     const btn = document.getElementById('mode-toggle-btn');
     const icon = btn.querySelector('i');
@@ -1806,6 +1885,8 @@ function togglePlaybackMode() {
         icon.className = 'fas fa-repeat';
         text.innerText = '全曲循環';
     }
+    syncTopModeIcon();
+    saveAppCache();
 }
 
 const modeBtn = document.getElementById('mode-toggle-btn');
@@ -2186,6 +2267,30 @@ if (saveSettingsBtn) {
 }
 
 loadAppCache();
+
+// --- 頂部「下一首」列右側管理員快捷按鈕 ---
+const topPlayPauseBtn = document.getElementById('top-play-pause-btn');
+if (topPlayPauseBtn) topPlayPauseBtn.addEventListener('click', js_toggle_play_pause);
+
+const topSkipBtn = document.getElementById('top-skip-btn');
+if (topSkipBtn) topSkipBtn.addEventListener('click', js_skip_song);
+
+const topRewindBtn = document.getElementById('top-rewind-btn');
+if (topRewindBtn) topRewindBtn.addEventListener('click', () => js_seek(-10));
+
+const topForwardBtn = document.getElementById('top-forward-btn');
+if (topForwardBtn) topForwardBtn.addEventListener('click', () => js_seek(10));
+
+const topFxBtn = document.getElementById('top-fx-btn');
+if (topFxBtn) topFxBtn.addEventListener('click', js_toggle_performance_fx);
+
+const topModeBtn = document.getElementById('top-mode-btn');
+if (topModeBtn) topModeBtn.addEventListener('click', togglePlaybackMode);
+
+const topAutoplayBtn = document.getElementById('top-autoplay-btn');
+if (topAutoplayBtn) topAutoplayBtn.addEventListener('click', toggleAutoplayIdle);
+
+syncTopModeIcon();
 
 // --- 本機影片/音檔匯入（免伺服器 100% 支援升降 Key、去人聲與迴音）---
 const localFileBtn = document.getElementById('local-file-btn');
