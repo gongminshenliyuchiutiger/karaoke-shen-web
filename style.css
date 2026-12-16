@@ -1592,3 +1592,180 @@ body.is-fullscreen-mode #app,
     color: #000;
     transform: scale(1.06);
 }
+
+
+/* --- 精簡頂欄與超大影片主視覺優化 --- */
+@media (min-width: 1025px) {
+    #app {
+        max-width: 1680px;
+        height: 100vh;
+        padding: 10px 18px 8px;
+        gap: 8px;
+    }
+
+    header.top-bar {
+        margin-bottom: 0;
+        padding: 2px 4px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+        flex-shrink: 0;
+    }
+
+    header.top-bar .top-bar-left {
+        display: flex;
+        align-items: baseline;
+        gap: 10px;
+        flex-shrink: 0;
+    }
+
+    header.top-bar h1 {
+        font-size: 1.45rem;
+        margin: 0;
+    }
+
+    header.top-bar .top-subtitle {
+        font-size: 0.8rem;
+        color: #888;
+    }
+
+    header.top-bar .next-song-prompt {
+        flex: 1;
+        min-width: 0;
+        margin: 0;
+        padding: 6px 14px;
+        font-size: 0.85rem;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    header.top-bar #settings-btn {
+        position: static !important;
+        flex-shrink: 0;
+        font-size: 1.1rem;
+        color: #999;
+    }
+
+    .main-content {
+        flex: 1;
+        min-height: 0;
+        height: auto !important;
+        grid-template-columns: 1fr 350px;
+        gap: 16px;
+    }
+
+    .player-section {
+        height: 100%;
+        min-height: 0;
+        padding: 12px;
+        gap: 10px;
+        box-sizing: border-box;
+    }
+
+    #video-wrapper {
+        flex: 1;
+        min-height: 0;
+        width: 100%;
+        aspect-ratio: auto;
+    }
+
+    #video-wrapper iframe,
+    #video-wrapper #yt-iframe-container,
+    #video-wrapper #yt-player,
+    #video-wrapper video {
+        width: 100%;
+        height: 100%;
+    }
+
+    .controls-row.compact-controls {
+        display: flex !important;
+        flex-direction: row !important;
+        align-items: center !important;
+        justify-content: space-between !important;
+        gap: 12px !important;
+        flex-shrink: 0;
+        width: 100%;
+    }
+
+    .controls-row.compact-controls .song-info {
+        flex: 1 1 auto;
+        min-width: 0;
+        display: flex;
+        align-items: center;
+    }
+
+    .controls-row.compact-controls .song-info h2 {
+        margin: 0;
+        font-size: 0.96rem;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .controls-row.compact-controls .media-controls {
+        flex: 0 0 auto !important;
+        width: auto !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: flex-end !important;
+        padding: 5px 10px !important;
+        gap: 8px !important;
+        border-radius: 12px;
+    }
+
+    .controls-row.compact-controls .volume-container {
+        width: 95px !important;
+        flex-shrink: 0;
+    }
+
+    .sidebar-section {
+        height: 100%;
+        min-height: 0;
+    }
+
+    footer {
+        padding: 2px 0;
+        font-size: 0.72rem;
+        flex-shrink: 0;
+    }
+}
+
+/* 平板 / 手機下的頂欄與緊湊控制列 */
+@media (max-width: 1024px) {
+    header.top-bar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+    }
+
+    header.top-bar .top-bar-left {
+        display: flex;
+        flex-direction: column;
+    }
+
+    header.top-bar .top-subtitle {
+        font-size: 0.8rem;
+        color: #888;
+    }
+
+    header.top-bar .next-song-prompt {
+        width: 100%;
+        order: 3;
+        margin: 0;
+    }
+
+    .controls-row.compact-controls .song-info h2 {
+        margin: 0;
+        font-size: 1rem;
+    }
+
+    .controls-row.compact-controls .media-controls {
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 8px;
+    }
+}

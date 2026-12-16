@@ -5,27 +5,26 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>卡拉OK神歡唱系統</title>
-  <link rel="stylesheet" href="style.css?v=20261216">
+  <link rel="stylesheet" href="style.css?v=20261216_3">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
-  <script src="youtube_client.js?v=20261216"></script>
+  <script src="youtube_client.js?v=20261216_2"></script>
 </head>
 
 <body>
   <div id="app" class="fade-in">
-    <header style="position: relative;">
-      <h1 style="display:inline-block; margin:0;">卡拉OK神歡唱系統</h1>
-      <button id="settings-btn" class="btn btn-ghost btn-icon-only" style="position: absolute; right: 20px; top: 20px; font-size: 1.2rem; cursor: pointer; color: #888; background: transparent; border: none; transition: color 0.3s;" title="系統設定" onmouseover="this.style.color='#bb86fc'" onmouseout="this.style.color='#888'">
+    <header class="top-bar">
+      <div class="top-bar-left">
+        <h1>卡拉OK神歡唱系統</h1>
+        <span class="top-subtitle">成為卡拉OK神，不再只是夢想！</span>
+      </div>
+      <div id="next-song-prompt" class="next-song-prompt">
+        <i class="fas fa-bullhorn"></i> <span id="next-song-text">下一首：尚未預約</span>
+      </div>
+      <button id="settings-btn" class="btn btn-ghost btn-icon-only" title="系統設定">
         <i class="fas fa-key"></i>
       </button>
-      <p style="margin-top: 5px;">成為卡拉OK神，不再只是夢想！</p>
     </header>
-
-
-    <!-- Next Song Marquee/Prompt -->
-    <div id="next-song-prompt" class="next-song-prompt">
-      <i class="fas fa-bullhorn"></i> <span id="next-song-text">下一首：尚未預約</span>
-    </div>
 
     <div class="main-content">
       <div class="player-section">
@@ -37,23 +36,9 @@
           <div id="danmaku-layer"></div>
         </div>
 
-        <div class="controls-row">
+        <div class="controls-row compact-controls">
           <div class="song-info">
-            <h2 id="now-playing-title">尚未播放歌曲</h2>
-            <div class="song-actions-row">
-              <button class="btn btn-small" id="fullscreen-btn" style="background: #03dac6; color: #000;" title="切換全螢幕（保留掃碼點歌）">
-                <i class="fas fa-expand"></i> <span>全螢幕</span>
-              </button>
-              <button class="btn btn-small" id="skip-btn" title="下一首">
-                <i class="fas fa-step-forward"></i> 切歌
-              </button>
-              <button class="btn btn-small btn-ghost" id="mode-toggle-btn" title="播放模式">
-                <i class="fas fa-repeat"></i> <span id="mode-text">全曲循環</span>
-              </button>
-              <button class="btn btn-small btn-ghost" id="autoplay-idle-btn" title="公播模式：清單播完後自動從最愛或記錄續播">
-                <i class="fas fa-infinity"></i> <span>公播</span>
-              </button>
-            </div>
+            <h2 id="now-playing-title" title="尚未播放歌曲">尚未播放歌曲</h2>
           </div>
 
           <div class="media-controls">
@@ -61,6 +46,19 @@
               <i class="fas fa-volume-up"></i>
               <input type="range" id="volume-slider" min="0" max="1" step="0.01" value="1">
             </div>
+
+            <button class="btn btn-small" id="fullscreen-btn" style="background: #03dac6; color: #000;" title="切換全螢幕（保留掃碼點歌）">
+              <i class="fas fa-expand"></i> <span>全螢幕</span>
+            </button>
+            <button class="btn btn-small" id="skip-btn" title="下一首">
+              <i class="fas fa-step-forward"></i> 切歌
+            </button>
+            <button class="btn btn-small btn-ghost" id="mode-toggle-btn" title="播放模式">
+              <i class="fas fa-repeat"></i> <span id="mode-text">全曲循環</span>
+            </button>
+            <button class="btn btn-small btn-ghost" id="autoplay-idle-btn" title="公播模式：清單播完後自動從最愛或記錄續播">
+              <i class="fas fa-infinity"></i> <span>公播</span>
+            </button>
 
             <div id="audio-fx-group" class="audio-fx-group" style="display: none;">
               <button class="btn btn-small btn-ghost" id="echo-toggle-btn" title="KTV 包廂空間迴音">
@@ -224,7 +222,7 @@
           <button id="close-mobile-popup"><i class="fas fa-times"></i></button>
         </div>
         <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; background:rgba(187,134,252,0.12); border:1px solid rgba(187,134,252,0.3); border-radius:8px; padding:6px 10px; margin-bottom:10px; font-size:0.82rem;">
-          <span style="white-space:nowrap;">房號：<strong id="p2p-room-code" style="color:#03dac6; letter-spacing:2px;">------</strong></span>
+          <span style="white-space:nowrap;">房號：<strong id="p2p-room-code" style="color:#03dac6; letter-spacing:2px;">------</strong> <button id="copy-room-code-btn" class="btn btn-ghost btn-icon-only" title="複製房號" style="padding:2px 5px; font-size:0.75rem;"><i class="fas fa-copy"></i></button></span>
           <div style="display:flex; align-items:center; gap:6px; white-space:nowrap;">
             <span id="p2p-status-badge" style="color:#aaa; font-size:0.75rem; white-space:nowrap;">連線中...</span>
             <button id="refresh-room-btn" class="btn btn-ghost btn-icon-only" title="更換房號" style="padding:2px 6px; font-size:0.8rem;">
@@ -237,9 +235,6 @@
         </div>
         <div class="mobile-link-container">
           <a id="mobile-url-link" href="#" target="_blank" title="在新分頁開啟">產生連線中...</a>
-          <button id="copy-room-code-btn" class="btn btn-ghost btn-icon-only" title="複製房號">
-            <i class="fas fa-key"></i>
-          </button>
           <button id="copy-mobile-link" class="btn btn-ghost btn-icon-only" title="複製連結">
             <i class="fas fa-copy"></i>
           </button>
@@ -263,7 +258,7 @@
     <img src="image/LiyuChillGuy.svg" alt="Mascot">
   </div>
 
-  <script src="script.js?v=20261216"></script>
+  <script src="script.js?v=20261216_2"></script>
 </body>
 
 </html>
