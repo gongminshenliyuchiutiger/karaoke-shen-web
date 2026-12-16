@@ -536,25 +536,52 @@ function js_toggle_fullscreen() {
     if (!wrapper) return;
 
     const isPseudoNow = wrapper.classList.toggle('pseudo-fullscreen');
-    const widget = document.getElementById('mobile-remote-widget');
     const mascotEl = document.getElementById('floating-mascot');
+    const fsBtn = document.getElementById('fullscreen-btn');
+    const exitFsFab = document.getElementById('exit-fullscreen-fab');
+
+    // 全螢幕時保留右下角掃碼點歌按鈕 (#mobile-remote-widget)，僅隱藏吉祥物
     if (isPseudoNow) {
-        if (widget) widget.style.display = 'none';
         if (mascotEl) mascotEl.style.display = 'none';
+        if (fsBtn) fsBtn.innerHTML = '<i class="fas fa-compress"></i> <span>退出全螢幕</span>';
+        if (exitFsFab) exitFsFab.style.display = 'flex';
     } else {
-        if (widget) widget.style.display = 'block';
         if (mascotEl) mascotEl.style.display = 'block';
+        if (fsBtn) fsBtn.innerHTML = '<i class="fas fa-expand"></i> <span>全螢幕</span>';
+        if (exitFsFab) exitFsFab.style.display = 'none';
     }
 
     try {
         if (isPseudoNow && !document.fullscreenElement) {
-            wrapper.requestFullscreen().catch(() => {});
+            document.documentElement.requestFullscreen().catch(() => {});
         } else if (!isPseudoNow && document.fullscreenElement) {
             document.exitFullscreen().catch(() => {});
         }
     } catch (e) {
         console.warn("Fullscreen API interaction failed:", e);
     }
+}
+
+document.addEventListener('fullscreenchange', () => {
+    const wrapper = document.getElementById('video-wrapper');
+    const mascotEl = document.getElementById('floating-mascot');
+    const fsBtn = document.getElementById('fullscreen-btn');
+    const exitFsFab = document.getElementById('exit-fullscreen-fab');
+    if (!document.fullscreenElement && wrapper && wrapper.classList.contains('pseudo-fullscreen')) {
+        wrapper.classList.remove('pseudo-fullscreen');
+        if (mascotEl) mascotEl.style.display = 'block';
+        if (fsBtn) fsBtn.innerHTML = '<i class="fas fa-expand"></i> <span>全螢幕</span>';
+        if (exitFsFab) exitFsFab.style.display = 'none';
+    }
+});
+
+const fullscreenBtn = document.getElementById('fullscreen-btn');
+if (fullscreenBtn) {
+    fullscreenBtn.addEventListener('click', js_toggle_fullscreen);
+}
+const exitFullscreenFab = document.getElementById('exit-fullscreen-fab');
+if (exitFullscreenFab) {
+    exitFullscreenFab.addEventListener('click', js_toggle_fullscreen);
 }
 
 function js_toggle_performance_fx() {
@@ -2047,57 +2074,6 @@ if (saveSettingsBtn) {
         }
         alert('系統設定已儲存！');
         if (settingsModal) settingsModal.style.display = 'none';
-    });
-}
-
-// --- 劇院模式與滑出式點歌抽屜 ---
-const appEl = document.getElementById('app');
-const sidebarEl = document.getElementById('sidebar-section');
-const drawerBackdrop = document.getElementById('drawer-backdrop');
-const toggleDrawerBtn = document.getElementById('toggle-drawer-btn');
-const closeDrawerBtn = document.getElementById('close-drawer-btn');
-const pinSidebarBtn = document.getElementById('pin-sidebar-btn');
-
-function openDrawer() {
-    if (!sidebarEl) return;
-    sidebarEl.classList.add('drawer-open');
-    if (drawerBackdrop && appEl && appEl.classList.contains('theater-mode')) {
-        drawerBackdrop.classList.add('active');
-    }
-}
-
-function closeDrawer() {
-    if (!sidebarEl) return;
-    sidebarEl.classList.remove('drawer-open');
-    if (drawerBackdrop) drawerBackdrop.classList.remove('active');
-}
-
-if (toggleDrawerBtn) {
-    toggleDrawerBtn.addEventListener('click', () => {
-        if (appEl && !appEl.classList.contains('theater-mode')) {
-            appEl.classList.add('theater-mode');
-            closeDrawer();
-            return;
-        }
-        if (sidebarEl && sidebarEl.classList.contains('drawer-open')) closeDrawer();
-        else openDrawer();
-    });
-}
-
-if (closeDrawerBtn) closeDrawerBtn.addEventListener('click', closeDrawer);
-if (drawerBackdrop) drawerBackdrop.addEventListener('click', closeDrawer);
-
-if (pinSidebarBtn && appEl) {
-    pinSidebarBtn.addEventListener('click', () => {
-        const isTheaterNow = appEl.classList.toggle('theater-mode');
-        const span = pinSidebarBtn.querySelector('span');
-        if (isTheaterNow) {
-            if (span) span.innerText = '並排顯示';
-            closeDrawer();
-        } else {
-            if (span) span.innerText = '劇院大畫面';
-            if (drawerBackdrop) drawerBackdrop.classList.remove('active');
-        }
     });
 }
 

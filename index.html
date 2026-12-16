@@ -12,8 +12,7 @@
 </head>
 
 <body>
-  <div id="app" class="fade-in theater-mode">
-    <div id="drawer-backdrop" class="drawer-backdrop"></div>
+  <div id="app" class="fade-in">
     <header style="position: relative;">
       <h1 style="display:inline-block; margin:0;">卡拉OK神歡唱系統</h1>
       <button id="settings-btn" class="btn btn-ghost btn-icon-only" style="position: absolute; right: 20px; top: 20px; font-size: 1.2rem; cursor: pointer; color: #888; background: transparent; border: none; transition: color 0.3s;" title="系統設定" onmouseover="this.style.color='#bb86fc'" onmouseout="this.style.color='#888'">
@@ -42,8 +41,8 @@
           <div class="song-info">
             <h2 id="now-playing-title">尚未播放歌曲</h2>
             <div class="song-actions-row">
-              <button class="btn btn-small" id="toggle-drawer-btn" style="background: #03dac6; color: #000;" title="開啟/收合點歌與待播面板">
-                <i class="fas fa-list-ul"></i> <span>點歌 / 待播</span> <span id="playlist-count-badge">(0)</span>
+              <button class="btn btn-small" id="fullscreen-btn" style="background: #03dac6; color: #000;" title="切換全螢幕（保留掃碼點歌）">
+                <i class="fas fa-expand"></i> <span>全螢幕</span>
               </button>
               <button class="btn btn-small" id="skip-btn" title="下一首">
                 <i class="fas fa-step-forward"></i> 切歌
@@ -107,14 +106,6 @@
       </div>
 
       <div class="sidebar-section" id="sidebar-section">
-        <div class="sidebar-drawer-bar">
-          <button class="btn btn-ghost btn-small" id="pin-sidebar-btn" title="切換劇院全寬 / 左右並排">
-            <i class="fas fa-columns"></i> <span>並排顯示</span>
-          </button>
-          <button class="btn btn-ghost btn-icon-only" id="close-drawer-btn" title="收合面板">
-            <i class="fas fa-times"></i>
-          </button>
-        </div>
         <div class="tabs-nav">
           <button class="tab-btn active" data-tab="playlist-tab">
             <i class="fas fa-list"></i> 待播
@@ -262,6 +253,9 @@
         <i class="fas fa-mobile-alt"></i>
       </div>
     </div>
+    <button id="exit-fullscreen-fab" title="退出全螢幕" style="display: none;">
+      <i class="fas fa-compress"></i>
+    </button>
     <div id="toast-container"></div>
   </div>
 
