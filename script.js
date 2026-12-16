@@ -1544,6 +1544,7 @@ function updateNextSongPrompt() {
 function renderPlaylist() {
     const countBadge = document.getElementById('playlist-count-badge');
     if (countBadge) countBadge.innerText = `(${playlist.length})`;
+    saveAppCache();
 
     if (playlist.length === 0) {
         playlistItems.innerHTML = '<p style="text-align: center; color: rgba(255,255,255,0.3); padding-top: 20px;">目前沒有待播歌曲</p>';
