@@ -213,26 +213,50 @@ let playbackMode = 'loop'; // 'loop', 'repeat', 'shuffle'
 // Dragging state for FAB and Mascot
 function makeDraggable(el) {
     let pos1 = 0, pos2 = 0, pos3 = 0, pos4 = 0;
-    let isDragging = false;
+    let startX = 0, startY = 0;
+    let isPointerDown = false;
+    let hasMoved = false;
+    let activePointerId = null;
+
     el.addEventListener('pointerdown', dragPointerDown);
+    el.addEventListener('click', (e) => {
+        if (hasMoved) {
+            e.preventDefault();
+            e.stopPropagation();
+            hasMoved = false;
+        }
+    }, true);
 
     function dragPointerDown(e) {
         // Don't drag if clicking buttons inside popups
         if (e.target.closest('button') || e.target.closest('a')) return;
 
-        e.preventDefault();
-        isDragging = true;
+        isPointerDown = true;
+        hasMoved = false;
+        activePointerId = e.pointerId;
+        startX = e.clientX;
+        startY = e.clientY;
         pos3 = e.clientX;
         pos4 = e.clientY;
-        el.classList.add('dragging-mascot');
-        el.style.transition = 'none';
-        el.setPointerCapture(e.pointerId);
+
         document.addEventListener('pointerup', closeDragElement);
+        document.addEventListener('pointercancel', closeDragElement);
         document.addEventListener('pointermove', elementDrag);
     }
 
     function elementDrag(e) {
-        if (!isDragging) return;
+        if (!isPointerDown) return;
+
+        if (!hasMoved) {
+            if (Math.hypot(e.clientX - startX, e.clientY - startY) <= 4) return;
+            hasMoved = true;
+            el.classList.add('dragging-mascot');
+            el.style.transition = 'none';
+            try {
+                if (activePointerId !== null) el.setPointerCapture(activePointerId);
+            } catch (_) {}
+        }
+
         e.preventDefault();
         pos1 = pos3 - e.clientX;
         pos2 = pos4 - e.clientY;
@@ -254,11 +278,21 @@ function makeDraggable(el) {
     }
 
     function closeDragElement() {
-        isDragging = false;
+        isPointerDown = false;
         el.classList.remove('dragging-mascot');
+        try {
+            if (activePointerId !== null && el.hasPointerCapture(activePointerId)) {
+                el.releasePointerCapture(activePointerId);
+            }
+        } catch (_) {}
+        activePointerId = null;
         document.removeEventListener('pointerup', closeDragElement);
+        document.removeEventListener('pointercancel', closeDragElement);
         document.removeEventListener('pointermove', elementDrag);
         el.style.transition = '';
+        if (hasMoved) {
+            setTimeout(() => { hasMoved = false; }, 0);
+        }
     }
 }
 
