@@ -362,11 +362,38 @@
             width: 80px;
             height: 80px;
             z-index: 2000;
-            cursor: move;
+            cursor: grab;
+            user-select: none;
             touch-action: none;
             filter: drop-shadow(0 5px 15px rgba(0, 0, 0, 0.5));
-            bottom: 30px;
-            right: 20px;
+            bottom: 20px;
+            left: 20px;
+            transition: filter 0.3s ease;
+        }
+
+        #mobile-mascot:active,
+        #mobile-mascot.dragging-mascot {
+            cursor: grabbing;
+            opacity: 0.85;
+            animation: none !important;
+            filter: none !important;
+        }
+
+        #mobile-mascot:hover:not(.dragging-mascot) {
+            animation: mobile-neon-shake 0.22s cubic-bezier(0.36, 0.07, 0.19, 0.97) infinite, mobile-rainbow-glow 1.6s linear infinite;
+        }
+
+        @keyframes mobile-neon-shake {
+            0% { transform: translate(0, 0) rotate(0deg); }
+            25% { transform: translate(1px, -1px) rotate(0.5deg); }
+            50% { transform: translate(-1px, 1px) rotate(-0.5deg); }
+            75% { transform: translate(1px, 1px) rotate(0.5deg); }
+            100% { transform: translate(-1px, -1px) rotate(-0.5deg); }
+        }
+
+        @keyframes mobile-rainbow-glow {
+            0% { filter: drop-shadow(0 0 10px #0ff) drop-shadow(0 0 20px #bb86fc) drop-shadow(0 0 30px #ff4081) hue-rotate(0deg); }
+            100% { filter: drop-shadow(0 0 10px #0ff) drop-shadow(0 0 20px #bb86fc) drop-shadow(0 0 30px #ff4081) hue-rotate(360deg); }
         }
 
         #mobile-mascot img {
@@ -581,7 +608,7 @@
 
     <div id="now-playing-bar" class="now-playing-bar" style="display: none;">
         <div class="now-playing-top">
-            <img id="np-thumb" src="image/LiyuChillGuy.svg" alt="">
+            <img id="np-thumb" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='90' viewBox='0 0 120 90'><rect width='120' height='90' fill='%231e1e26'/><circle cx='60' cy='45' r='22' fill='%23bb86fc' fill-opacity='0.2'/><path d='M65 28v26.5a7.5 7.5 0 1 1-4-6.6V33h14v-5H65z' fill='%2303dac6'/></svg>" alt="">
             <div class="now-playing-meta">
                 <div class="np-title" id="np-title">尚未播放歌曲</div>
                 <div class="np-sub">
@@ -1468,23 +1495,23 @@
 
         // Mascot Draggable (Touch Support)
         let isDragging = false;
-        let offsetX, offsetY;
+        let offsetX = 0, offsetY = 0;
 
-        mascot.addEventListener('touchstart', (e) => {
+        mascot.addEventListener('pointerdown', (e) => {
             isDragging = true;
-            const touch = e.touches[0];
             const rect = mascot.getBoundingClientRect();
-            offsetX = touch.clientX - rect.left;
-            offsetY = touch.clientY - rect.top;
+            offsetX = e.clientX - rect.left;
+            offsetY = e.clientY - rect.top;
+            mascot.classList.add('dragging-mascot');
             mascot.style.transition = 'none';
+            mascot.setPointerCapture(e.pointerId);
             e.preventDefault();
-        }, { passive: false });
+        });
 
-        document.addEventListener('touchmove', (e) => {
+        document.addEventListener('pointermove', (e) => {
             if (!isDragging) return;
-            const touch = e.touches[0];
-            let x = touch.clientX - offsetX;
-            let y = touch.clientY - offsetY;
+            let x = e.clientX - offsetX;
+            let y = e.clientY - offsetY;
 
             // Boundaries
             x = Math.max(0, Math.min(x, window.innerWidth - mascot.offsetWidth));
@@ -1494,12 +1521,13 @@
             mascot.style.top = y + 'px';
             mascot.style.right = 'auto';
             mascot.style.bottom = 'auto';
-            e.preventDefault();
-        }, { passive: false });
+        });
 
-        document.addEventListener('touchend', () => {
+        document.addEventListener('pointerup', () => {
+            if (!isDragging) return;
             isDragging = false;
-            mascot.style.transition = 'all 0.1s';
+            mascot.classList.remove('dragging-mascot');
+            mascot.style.transition = 'filter 0.3s ease';
         });
     </script>
 </body>

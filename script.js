@@ -213,23 +213,26 @@ let playbackMode = 'loop'; // 'loop', 'repeat', 'shuffle'
 // Dragging state for FAB and Mascot
 function makeDraggable(el) {
     let pos1 = 0, pos2 = 0, pos3 = 0, pos4 = 0;
-    el.onmousedown = dragMouseDown;
+    let isDragging = false;
+    el.addEventListener('pointerdown', dragPointerDown);
 
-    function dragMouseDown(e) {
+    function dragPointerDown(e) {
         // Don't drag if clicking buttons inside popups
-        if (e.target.closest('button')) return;
+        if (e.target.closest('button') || e.target.closest('a')) return;
 
-        e = e || window.event;
         e.preventDefault();
+        isDragging = true;
         pos3 = e.clientX;
         pos4 = e.clientY;
-        document.onmouseup = closeDragElement;
-        document.onmousemove = elementDrag;
+        el.classList.add('dragging-mascot');
         el.style.transition = 'none';
+        el.setPointerCapture(e.pointerId);
+        document.addEventListener('pointerup', closeDragElement);
+        document.addEventListener('pointermove', elementDrag);
     }
 
     function elementDrag(e) {
-        e = e || window.event;
+        if (!isDragging) return;
         e.preventDefault();
         pos1 = pos3 - e.clientX;
         pos2 = pos4 - e.clientY;
@@ -251,8 +254,10 @@ function makeDraggable(el) {
     }
 
     function closeDragElement() {
-        document.onmouseup = null;
-        document.onmousemove = null;
+        isDragging = false;
+        el.classList.remove('dragging-mascot');
+        document.removeEventListener('pointerup', closeDragElement);
+        document.removeEventListener('pointermove', elementDrag);
         el.style.transition = '';
     }
 }
@@ -1200,7 +1205,7 @@ if (copyRoomCodeBtn) {
     copyRoomCodeBtn.addEventListener('click', () => {
         if (!p2pRoomCode) return;
         navigator.clipboard.writeText(p2pRoomCode).then(() => {
-            showToast({ title: `房號 ${p2pRoomCode} 已複製`, thumbnail: 'image/LiyuChillGuy.svg' }, '複製成功');
+            showToast({ title: `房號 ${p2pRoomCode} 已複製` }, '複製成功');
         }).catch(() => {});
     });
 }
@@ -1221,7 +1226,7 @@ if (shareMobileLinkBtn) {
         }
         if (navigator.clipboard) {
             navigator.clipboard.writeText(url).then(() => {
-                showToast({ title: '邀請連結已複製，快傳給朋友吧！', thumbnail: 'image/LiyuChillGuy.svg' }, '複製成功');
+                showToast({ title: '邀請連結已複製，快傳給朋友吧！' }, '複製成功');
             }).catch(() => {});
         }
     });
@@ -1466,11 +1471,11 @@ function applyPitchShift() {
             directGain.gain.setValueAtTime(0, audioCtx.currentTime);
             pitchGain.gain.setValueAtTime(1, audioCtx.currentTime);
             if (pitchShifter) {
-                pitchShifter.setPitchOffset(-currentPitchShift / 12);
+                pitchShifter.setPitchOffset(currentPitchShift / 12);
             }
         }
     } else if (pitchShifter) {
-        pitchShifter.setPitchOffset(-currentPitchShift / 12);
+        pitchShifter.setPitchOffset(currentPitchShift / 12);
     }
 
     // Update text display
@@ -1580,10 +1585,14 @@ function showToast(item, statusText = '已加入待播清單') {
     const container = document.getElementById('toast-container');
     if (!container) return;
 
+    const thumbHtml = item.thumbnail
+        ? `<img src="${item.thumbnail}" class="thumb">`
+        : `<div class="thumb" style="display:flex;align-items:center;justify-content:center;background:rgba(187,134,252,0.16);color:#bb86fc;"><i class="fas fa-link"></i></div>`;
+
     const toast = document.createElement('div');
     toast.className = 'toast-notification';
     toast.innerHTML = `
-        <img src="${item.thumbnail}" class="thumb">
+        ${thumbHtml}
         <div class="content">
             <div class="status">${statusText}</div>
             <div class="song-title">${item.title}</div>
@@ -2293,6 +2302,46 @@ if (topAutoplayBtn) topAutoplayBtn.addEventListener('click', toggleAutoplayIdle)
 syncTopModeIcon();
 
 // --- 本機影片/音檔匯入（免伺服器 100% 支援升降 Key、去人聲與迴音）---
+const DEFAULT_AUDIO_THUMB = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='90' viewBox='0 0 120 90'><rect width='120' height='90' fill='%231e1e26'/><circle cx='60' cy='45' r='22' fill='%23bb86fc' fill-opacity='0.2'/><path d='M65 28v26.5a7.5 7.5 0 1 1-4-6.6V33h14v-5H65z' fill='%2303dac6'/></svg>";
+
+function captureLocalVideoThumbnail(videoUrl, onCaptured) {
+    const tempVideo = document.createElement('video');
+    tempVideo.muted = true;
+    tempVideo.playsInline = true;
+    tempVideo.preload = 'metadata';
+    tempVideo.src = videoUrl;
+
+    const cleanup = () => {
+        tempVideo.removeAttribute('src');
+        tempVideo.load();
+    };
+
+    tempVideo.addEventListener('loadeddata', () => {
+        const targetTime = isFinite(tempVideo.duration) && tempVideo.duration > 1 ? 1 : 0;
+        tempVideo.currentTime = targetTime;
+    }, { once: true });
+
+    tempVideo.addEventListener('seeked', () => {
+        try {
+            const canvas = document.createElement('canvas');
+            canvas.width = 160;
+            canvas.height = 90;
+            const ctx = canvas.getContext('2d');
+            if (ctx && tempVideo.videoWidth > 0 && tempVideo.videoHeight > 0) {
+                ctx.drawImage(tempVideo, 0, 0, canvas.width, canvas.height);
+                const dataUrl = canvas.toDataURL('image/jpeg', 0.78);
+                if (dataUrl && dataUrl.length > 100) onCaptured(dataUrl);
+            }
+        } catch (err) {
+            // 無法擷取時保留預設音訊縮圖
+        } finally {
+            cleanup();
+        }
+    }, { once: true });
+
+    tempVideo.addEventListener('error', cleanup, { once: true });
+}
+
 const localFileBtn = document.getElementById('local-file-btn');
 const localFileInput = document.getElementById('local-file-input');
 if (localFileBtn && localFileInput) {
@@ -2301,13 +2350,21 @@ if (localFileBtn && localFileInput) {
         const files = Array.from(e.target.files || []);
         files.forEach((file) => {
             const localUrl = URL.createObjectURL(file);
-            addToPlaylist({
+            const item = {
                 id: `local_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
                 title: file.name.replace(/\.[^/.]+$/, ''),
-                thumbnail: 'image/LiyuChillGuy.svg',
+                thumbnail: DEFAULT_AUDIO_THUMB,
                 isLocalFile: true,
                 localUrl: localUrl,
-            }, { skipDuplicateConfirm: true });
+            };
+            addToPlaylist(item, { skipDuplicateConfirm: true });
+            if (file.type && file.type.startsWith('video/')) {
+                captureLocalVideoThumbnail(localUrl, (thumbDataUrl) => {
+                    item.thumbnail = thumbDataUrl;
+                    renderPlaylist();
+                    broadcastP2PState();
+                });
+            }
         });
         localFileInput.value = '';
         switchTab('playlist-tab');

@@ -1,0 +1,2999 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>使用說明書｜卡拉OK神歡唱系統</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    :root {
+      --bg-dark: #121212;
+      --bg-panel: #1e1e1e;
+      --bg-card: #252529;
+      --primary: #bb86fc;
+      --primary-glow: rgba(187, 134, 252, 0.35);
+      --secondary: #03dac6;
+      --secondary-glow: rgba(3, 218, 198, 0.3);
+      --accent-pink: #ff4081;
+      --accent-gold: #ffd54f;
+      --danger: #cf6679;
+      --text-main: #f0f0f5;
+      --text-muted: #a0a0b0;
+      --border-subtle: rgba(255, 255, 255, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', 'Microsoft JhengHei', 'PingFang TC', sans-serif;
+      background: radial-gradient(circle at 15% 10%, rgba(187, 134, 252, 0.09), transparent 38%),
+        radial-gradient(circle at 85% 20%, rgba(3, 218, 198, 0.08), transparent 40%),
+        var(--bg-dark);
+      color: var(--text-main);
+      line-height: 1.7;
+      overflow-x: hidden;
+    }
+
+    /* 頂部導覽列 */
+    .manual-header {
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      background: rgba(18, 18, 22, 0.9);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid rgba(187, 134, 252, 0.25);
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .brand-area {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand-mascot-thumb {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: rgba(187, 134, 252, 0.14);
+      border: 1px solid rgba(187, 134, 252, 0.45);
+      padding: 4px;
+      object-fit: contain;
+    }
+
+    .brand-title {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand-title h1 {
+      margin: 0;
+      font-size: 1.25rem;
+      background: linear-gradient(90deg, var(--primary), var(--secondary));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      letter-spacing: 0.5px;
+    }
+
+    .brand-title p {
+      margin: 0;
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .nav-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 15px;
+      border-radius: 999px;
+      text-decoration: none;
+      font-size: 0.88rem;
+      font-weight: 600;
+      transition: all 0.2s ease;
+      cursor: pointer;
+      border: 1px solid transparent;
+    }
+
+    .nav-btn-primary {
+      background: linear-gradient(135deg, var(--primary), #9965f4);
+      color: #0b0b0f;
+      box-shadow: 0 4px 14px var(--primary-glow);
+    }
+
+    .nav-btn-primary:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 20px var(--primary-glow);
+    }
+
+    .nav-btn-secondary {
+      background: rgba(3, 218, 198, 0.14);
+      color: var(--secondary);
+      border-color: rgba(3, 218, 198, 0.4);
+    }
+
+    .nav-btn-secondary:hover {
+      background: rgba(3, 218, 198, 0.24);
+    }
+
+    /* 版面容器 */
+    .container {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 28px 20px 60px;
+    }
+
+    /* Hero 歡迎區 */
+    .hero-banner {
+      background: linear-gradient(135deg, rgba(187, 134, 252, 0.14), rgba(3, 218, 198, 0.1));
+      border: 1px solid rgba(187, 134, 252, 0.3);
+      border-radius: 20px;
+      padding: 28px 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      margin-bottom: 28px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-text {
+      max-width: 780px;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(3, 218, 198, 0.16);
+      color: var(--secondary);
+      border: 1px solid rgba(3, 218, 198, 0.35);
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    .hero-text h2 {
+      margin: 0 0 10px;
+      font-size: 1.9rem;
+      color: #fff;
+    }
+
+    .hero-text p {
+      margin: 0;
+      color: #d0d0de;
+      font-size: 0.98rem;
+    }
+
+    .hero-mascot-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .hero-mascot-box img {
+      width: 112px;
+      height: 112px;
+      object-fit: contain;
+      filter: drop-shadow(0 8px 18px rgba(187, 134, 252, 0.35));
+      animation: mascotFloat 3.2s ease-in-out infinite;
+    }
+
+    .hero-mascot-box span {
+      font-size: 0.78rem;
+      color: var(--accent-gold);
+      background: rgba(255, 213, 79, 0.12);
+      border: 1px solid rgba(255, 213, 79, 0.3);
+      padding: 2px 10px;
+      border-radius: 999px;
+    }
+
+    @keyframes mascotFloat {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-7px); }
+    }
+
+    /* 快速目錄列 */
+    .toc-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 30px;
+      padding: 14px 16px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+    }
+
+    .toc-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 13px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.05);
+      color: #dcdce6;
+      text-decoration: none;
+      font-size: 0.85rem;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      transition: all 0.2s;
+    }
+
+    .toc-chip:hover {
+      background: rgba(187, 134, 252, 0.18);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    /* =========================================
+       動態滑鼠操作模擬器區域
+       ========================================= */
+    .simulator-wrapper {
+      background: var(--bg-panel);
+      border: 1px solid rgba(3, 218, 198, 0.35);
+      border-radius: 20px;
+      padding: 24px;
+      margin-bottom: 42px;
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.45);
+    }
+
+    .sim-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+
+    .sim-header h2 {
+      margin: 0 0 4px;
+      font-size: 1.45rem;
+      color: var(--secondary);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .sim-header p {
+      margin: 0;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+
+    .sim-playback-toolbar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .sim-ctrl-btn {
+      background: rgba(255, 255, 255, 0.07);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.18s;
+    }
+
+    .sim-ctrl-btn:hover {
+      background: rgba(187, 134, 252, 0.22);
+      border-color: var(--primary);
+    }
+
+    .sim-ctrl-btn.active-play {
+      background: var(--secondary);
+      color: #0b0b0f;
+      border-color: var(--secondary);
+    }
+
+    /* 劇本按鈕列 */
+    .scenario-tabs {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .scenario-btn {
+      text-align: left;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 10px;
+      padding: 10px 12px;
+      color: #d6d6e4;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .scenario-btn:hover {
+      background: rgba(187, 134, 252, 0.12);
+      border-color: rgba(187, 134, 252, 0.45);
+    }
+
+    .scenario-btn.active {
+      background: linear-gradient(135deg, rgba(187, 134, 252, 0.24), rgba(3, 218, 198, 0.14));
+      border-color: var(--primary);
+      color: #fff;
+      box-shadow: 0 0 16px rgba(187, 134, 252, 0.22);
+    }
+
+    .scenario-num {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: rgba(187, 134, 252, 0.25);
+      color: var(--primary);
+      font-weight: 800;
+      font-size: 0.78rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .scenario-btn.active .scenario-num {
+      background: var(--secondary);
+      color: #0b0b0f;
+    }
+
+    .scenario-label {
+      font-size: 0.86rem;
+      font-weight: 600;
+      line-height: 1.25;
+    }
+
+    /* 字幕解說與進度條 */
+    .sim-narration-bar {
+      background: #141418;
+      border: 1px solid rgba(187, 134, 252, 0.35);
+      border-radius: 12px;
+      padding: 12px 16px;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .sim-step-badge {
+      background: var(--primary);
+      color: #0b0b0f;
+      font-weight: 800;
+      font-size: 0.78rem;
+      padding: 3px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .sim-narration-text {
+      flex: 1;
+      font-size: 0.95rem;
+      color: #fff;
+      font-weight: 500;
+    }
+
+    .sim-key-badge {
+      display: none;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 213, 79, 0.16);
+      border: 1px solid var(--accent-gold);
+      color: var(--accent-gold);
+      padding: 3px 10px;
+      border-radius: 6px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      font-family: monospace;
+    }
+
+    .sim-key-badge.show {
+      display: inline-flex;
+    }
+
+    .sim-progress-dots {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .sim-dot {
+      flex: 1;
+      min-width: 24px;
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.1);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .sim-dot.done {
+      background: rgba(3, 218, 198, 0.55);
+    }
+
+    .sim-dot.current {
+      background: var(--primary);
+      box-shadow: 0 0 8px var(--primary);
+    }
+
+    /* 模擬舞臺 */
+    .sim-stage {
+      position: relative;
+      background: #0c0c10;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 16px;
+      padding: 14px;
+      overflow: hidden;
+      user-select: none;
+    }
+
+    .sim-devices-grid {
+      display: grid;
+      grid-template-columns: 1fr 290px;
+      gap: 14px;
+      align-items: stretch;
+    }
+
+    @media (max-width: 980px) {
+      .sim-devices-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* 模擬電腦端視窗 */
+    .mock-pc {
+      position: relative;
+      background: #141416;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      min-height: 485px;
+    }
+
+    .mock-pc-topbar {
+      background: #1a1a20;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 8px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.78rem;
+    }
+
+    .mock-pc-title {
+      font-weight: 700;
+      color: var(--primary);
+      white-space: nowrap;
+    }
+
+    .mock-next-prompt {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 999px;
+      padding: 4px 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.72rem;
+      color: #ddd;
+      flex: 1;
+      max-width: 440px;
+      justify-content: space-between;
+    }
+
+    .mock-top-actions {
+      display: flex;
+      gap: 4px;
+    }
+
+    .mock-icon-btn {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      border: none;
+      background: rgba(255, 255, 255, 0.08);
+      color: #e0e0e0;
+      font-size: 0.7rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: default;
+      transition: all 0.2s;
+    }
+
+    .mock-icon-btn.is-active {
+      background: var(--secondary);
+      color: #000;
+    }
+
+    .mock-pc-body {
+      display: grid;
+      grid-template-columns: 1.55fr 1fr;
+      flex: 1;
+      min-height: 390px;
+    }
+
+    @media (max-width: 680px) {
+      .mock-pc-body {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .mock-player-col {
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      border-right: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .mock-video-box {
+      position: relative;
+      flex: 1;
+      min-height: 220px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #1a1625, #0f1923);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      text-align: center;
+      transition: box-shadow 0.4s, border-color 0.4s;
+    }
+
+    .mock-video-box.neon-on {
+      box-shadow: inset 0 0 38px rgba(255, 0, 255, 0.45), inset 0 0 60px rgba(0, 255, 255, 0.35), 0 0 20px rgba(187, 134, 252, 0.5);
+      border-color: #ff00ff;
+      animation: mockNeonPulse 1.6s infinite alternate;
+    }
+
+    @keyframes mockNeonPulse {
+      0% { filter: hue-rotate(0deg); }
+      100% { filter: hue-rotate(45deg); }
+    }
+
+    .mock-video-box.is-fullscreen {
+      outline: 2px solid var(--secondary);
+      box-shadow: 0 0 0 4px rgba(3, 218, 198, 0.22);
+    }
+
+    .mock-video-badge {
+      font-size: 0.72rem;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: rgba(187, 134, 252, 0.2);
+      color: var(--primary);
+      margin-bottom: 8px;
+    }
+
+    .mock-video-song {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: #fff;
+      margin-bottom: 6px;
+    }
+
+    .mock-video-time {
+      font-size: 0.74rem;
+      color: var(--secondary);
+      font-family: monospace;
+    }
+
+    .mock-danmaku-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .mock-danmaku-item {
+      position: absolute;
+      white-space: nowrap;
+      font-size: 0.86rem;
+      font-weight: 800;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.9);
+      background: rgba(0, 0, 0, 0.52);
+      padding: 3px 10px;
+      border-radius: 999px;
+      animation: danmakuFly 3.6s linear forwards;
+    }
+
+    @keyframes danmakuFly {
+      0% { transform: translateX(360px); opacity: 1; }
+      100% { transform: translateX(-280px); opacity: 0.9; }
+    }
+
+    .mock-controls-row {
+      background: #1b1b21;
+      border-radius: 8px;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      font-size: 0.72rem;
+    }
+
+    .mock-ctrl-line {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .mock-pill-btn {
+      padding: 4px 8px;
+      border-radius: 6px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.06);
+      color: #eee;
+      font-size: 0.7rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: all 0.2s;
+    }
+
+    .mock-pill-btn.active {
+      background: var(--secondary);
+      color: #000;
+      border-color: var(--secondary);
+      font-weight: 700;
+    }
+
+    .mock-pill-btn.purple-active {
+      background: var(--primary);
+      color: #000;
+      border-color: var(--primary);
+      font-weight: 700;
+    }
+
+    .mock-audio-fx {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      padding-top: 5px;
+      border-top: 1px dashed rgba(255, 255, 255, 0.1);
+    }
+
+    .mock-knob-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: rgba(0, 0, 0, 0.35);
+      padding: 3px 7px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .mock-knob {
+      width: 26px;
+      height: 14px;
+      border-radius: 999px;
+      background: #333;
+      position: relative;
+      transition: background 0.2s;
+    }
+
+    .mock-knob::after {
+      content: '';
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--secondary);
+      transition: transform 0.2s;
+    }
+
+    .mock-knob.singing {
+      background: rgba(187, 134, 252, 0.35);
+    }
+
+    .mock-knob.singing::after {
+      transform: translateX(12px);
+      background: var(--primary);
+    }
+
+    .mock-scale-dots {
+      display: inline-flex;
+      gap: 2px;
+      align-items: center;
+    }
+
+    .mock-scale-dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: #444;
+    }
+
+    .mock-scale-dot.active {
+      background: var(--secondary);
+      box-shadow: 0 0 6px var(--secondary);
+      transform: scale(1.25);
+    }
+
+    /* 模擬右側邊欄 */
+    .mock-sidebar-col {
+      display: flex;
+      flex-direction: column;
+      padding: 8px;
+      background: #17171c;
+    }
+
+    .mock-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+      margin-bottom: 8px;
+    }
+
+    .mock-tab {
+      padding: 5px 4px;
+      text-align: center;
+      border-radius: 6px;
+      font-size: 0.72rem;
+      background: rgba(255, 255, 255, 0.04);
+      color: #aaa;
+    }
+
+    .mock-tab.active {
+      background: var(--primary);
+      color: #0b0b0f;
+      font-weight: 700;
+    }
+
+    .mock-tab-body {
+      flex: 1;
+      background: #121216;
+      border-radius: 8px;
+      padding: 8px;
+      font-size: 0.74rem;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      overflow: hidden;
+    }
+
+    .mock-search-row {
+      display: flex;
+      gap: 4px;
+    }
+
+    .mock-input {
+      flex: 1;
+      background: #1f1f26;
+      border: 1px solid #3a3a45;
+      border-radius: 6px;
+      color: #fff;
+      padding: 5px 8px;
+      font-size: 0.74rem;
+      min-width: 0;
+    }
+
+    .mock-tags-row {
+      display: flex;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+
+    .mock-tag {
+      font-size: 0.66rem;
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: rgba(187, 134, 252, 0.14);
+      border: 1px solid rgba(187, 134, 252, 0.35);
+      color: #e4d4ff;
+    }
+
+    .mock-tag.active {
+      background: var(--primary);
+      color: #000;
+      font-weight: 700;
+    }
+
+    .mock-list-item {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 7px;
+      padding: 6px 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .mock-list-item.playing {
+      border-color: var(--secondary);
+      background: rgba(3, 218, 198, 0.12);
+    }
+
+    .mock-list-title {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      flex: 1;
+      font-size: 0.73rem;
+    }
+
+    /* 模擬浮動元件（QR 彈窗、設定彈窗、迷你吉祥物） */
+    .mock-fab {
+      position: absolute;
+      right: 14px;
+      bottom: 14px;
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      color: #000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+      box-shadow: 0 4px 14px rgba(3, 218, 198, 0.45);
+      z-index: 15;
+    }
+
+    .mock-mascot {
+      position: absolute;
+      left: 16px;
+      bottom: 58px;
+      width: 46px;
+      height: 46px;
+      z-index: 16;
+      transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+      filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.6));
+    }
+
+    .mock-mascot img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .mock-qr-popup {
+      display: none;
+      position: absolute;
+      right: 16px;
+      bottom: 60px;
+      width: 195px;
+      background: #1f1f27;
+      border: 1px solid var(--secondary);
+      border-radius: 12px;
+      padding: 10px;
+      z-index: 25;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.75);
+      font-size: 0.72rem;
+    }
+
+    .mock-qr-popup.show {
+      display: block;
+    }
+
+    .mock-qr-grid {
+      width: 82px;
+      height: 82px;
+      margin: 6px auto;
+      background: #fff;
+      padding: 5px;
+      border-radius: 6px;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 2px;
+    }
+
+    .mock-qr-cell {
+      background: #111;
+    }
+
+    .mock-qr-cell.w {
+      background: #fff;
+    }
+
+    .mock-settings-modal {
+      display: none;
+      position: absolute;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      z-index: 30;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .mock-settings-modal.show {
+      display: flex;
+    }
+
+    .mock-settings-card {
+      width: 100%;
+      max-width: 290px;
+      background: #1f1f26;
+      border: 1px solid var(--primary);
+      border-radius: 12px;
+      padding: 14px;
+      font-size: 0.76rem;
+    }
+
+    .mock-toast {
+      position: absolute;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: rgba(3, 218, 198, 0.94);
+      color: #0b0b0f;
+      font-weight: 700;
+      font-size: 0.76rem;
+      padding: 5px 14px;
+      border-radius: 999px;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.28s;
+      z-index: 40;
+      white-space: nowrap;
+    }
+
+    .mock-toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* 模擬手機端遙控器 */
+    .mock-phone {
+      background: #16161b;
+      border: 2px solid #353542;
+      border-radius: 22px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 0.74rem;
+      position: relative;
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+    }
+
+    .mock-phone-notch {
+      width: 70px;
+      height: 6px;
+      border-radius: 999px;
+      background: #353542;
+      margin: 0 auto 2px;
+    }
+
+    .mock-phone-room {
+      background: rgba(187, 134, 252, 0.1);
+      border: 1px solid rgba(187, 134, 252, 0.3);
+      border-radius: 8px;
+      padding: 6px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .mock-phone-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+    }
+
+    .mock-phone-body {
+      flex: 1;
+      background: #111115;
+      border-radius: 10px;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .mock-admin-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+    }
+
+    .mock-admin-btn {
+      border-radius: 6px;
+      padding: 5px 4px;
+      text-align: center;
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: #fff;
+      background: #2b2b36;
+    }
+
+    .mock-danmaku-box {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 8px;
+      padding: 7px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .mock-danmaku-quick {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 4px;
+    }
+
+    /* 虛擬動態滑鼠游標 + 水波紋 + 高亮 */
+    .virtual-cursor {
+      position: absolute;
+      top: 40px;
+      left: 40px;
+      z-index: 90;
+      pointer-events: none;
+      transition: left 0.65s cubic-bezier(0.22, 1, 0.36, 1), top 0.65s cubic-bezier(0.22, 1, 0.36, 1), transform 0.15s;
+      filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.65));
+    }
+
+    .virtual-cursor.clicking {
+      transform: scale(0.84);
+    }
+
+    .cursor-tooltip {
+      position: absolute;
+      left: 22px;
+      top: 18px;
+      background: rgba(18, 18, 24, 0.94);
+      color: var(--secondary);
+      border: 1px solid var(--secondary);
+      border-radius: 8px;
+      padding: 3px 9px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      white-space: nowrap;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+    }
+
+    .cursor-tooltip.flip-left {
+      left: auto;
+      right: 12px;
+    }
+
+    .click-ripple {
+      position: absolute;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 2.5px solid var(--secondary);
+      background: rgba(3, 218, 198, 0.22);
+      transform: translate(-50%, -50%) scale(0.2);
+      pointer-events: none;
+      z-index: 85;
+      animation: rippleOut 0.55s ease-out forwards;
+    }
+
+    @keyframes rippleOut {
+      0% { transform: translate(-50%, -50%) scale(0.2); opacity: 1; }
+      100% { transform: translate(-50%, -50%) scale(1.65); opacity: 0; }
+    }
+
+    .sim-target-highlight {
+      outline: 2px solid var(--accent-gold) !important;
+      box-shadow: 0 0 14px rgba(255, 213, 79, 0.65) !important;
+    }
+
+    /* =========================================
+       詳細說明書章節樣式
+       ========================================= */
+    .manual-section {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: 18px;
+      padding: 26px 28px;
+      margin-bottom: 26px;
+    }
+
+    .section-title {
+      margin: 0 0 16px;
+      font-size: 1.42rem;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .section-title i {
+      color: var(--primary);
+    }
+
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+      margin-top: 14px;
+    }
+
+    .info-card {
+      background: var(--bg-card);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 12px;
+      padding: 16px 18px;
+    }
+
+    .info-card h3 {
+      margin: 0 0 8px;
+      font-size: 1.05rem;
+      color: var(--secondary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .info-card p,
+    .info-card li {
+      font-size: 0.92rem;
+      color: #d6d6e0;
+      margin: 4px 0;
+    }
+
+    .info-card ul {
+      padding-left: 18px;
+      margin: 6px 0 0;
+    }
+
+    .callout {
+      border-radius: 12px;
+      padding: 14px 18px;
+      margin: 16px 0 0;
+      font-size: 0.92rem;
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+    }
+
+    .callout-tip {
+      background: rgba(3, 218, 198, 0.1);
+      border: 1px solid rgba(3, 218, 198, 0.35);
+      color: #d9fffb;
+    }
+
+    .callout-warn {
+      background: rgba(207, 102, 121, 0.12);
+      border: 1px solid rgba(207, 102, 121, 0.4);
+      color: #ffdce2;
+    }
+
+    .spec-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 14px;
+      font-size: 0.92rem;
+    }
+
+    .spec-table th,
+    .spec-table td {
+      padding: 11px 14px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      text-align: left;
+    }
+
+    .spec-table th {
+      color: var(--primary);
+      background: rgba(187, 134, 252, 0.08);
+      font-weight: 700;
+    }
+
+    .table-responsive {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      border-radius: 10px;
+    }
+
+    .table-responsive .spec-table {
+      min-width: 520px;
+    }
+
+    kbd {
+      display: inline-block;
+      padding: 2px 8px;
+      font-size: 0.84rem;
+      font-family: monospace;
+      font-weight: 700;
+      color: var(--accent-gold);
+      background: #2b2b34;
+      border: 1px solid #4a4a58;
+      border-radius: 6px;
+      box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.4);
+    }
+
+    /* 頁尾與版權 */
+    .manual-footer {
+      margin-top: auto;
+      padding: 6px 0 18px;
+      text-align: center;
+      color: rgba(255, 255, 255, 0.3);
+      font-size: 0.76rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .footer-fb-link {
+      color: rgba(255, 255, 255, 0.42);
+      text-decoration: none;
+      font-size: 0.75rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: color 0.2s ease;
+    }
+
+    .footer-fb-link:hover {
+      color: rgba(255, 255, 255, 0.78);
+    }
+
+    /* 實體浮動可拖曳吉祥物 */
+    #floating-mascot {
+      position: fixed;
+      left: 20px;
+      bottom: 20px;
+      width: 96px;
+      height: 96px;
+      z-index: 2000;
+      cursor: grab;
+      user-select: none;
+      touch-action: none;
+      filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.55));
+      transition: filter 0.3s ease;
+    }
+
+    #floating-mascot:active,
+    #floating-mascot.dragging-mascot {
+      cursor: grabbing;
+      opacity: 0.85;
+      animation: none !important;
+      filter: none !important;
+    }
+
+    #floating-mascot:hover:not(.dragging-mascot) {
+      animation: mascot-neon-shake 0.22s cubic-bezier(0.36, 0.07, 0.19, 0.97) infinite, mascot-rainbow-glow 1.6s linear infinite;
+    }
+
+    @keyframes mascot-neon-shake {
+      0% { transform: translate(0, 0) rotate(0deg); }
+      25% { transform: translate(1px, -1px) rotate(0.5deg); }
+      50% { transform: translate(-1px, 1px) rotate(-0.5deg); }
+      75% { transform: translate(1px, 1px) rotate(0.5deg); }
+      100% { transform: translate(-1px, -1px) rotate(-0.5deg); }
+    }
+
+    @keyframes mascot-rainbow-glow {
+      0% { filter: drop-shadow(0 0 10px #0ff) drop-shadow(0 0 22px #bb86fc) drop-shadow(0 0 34px #ff4081) hue-rotate(0deg); }
+      100% { filter: drop-shadow(0 0 10px #0ff) drop-shadow(0 0 22px #bb86fc) drop-shadow(0 0 34px #ff4081) hue-rotate(360deg); }
+    }
+
+    #floating-mascot img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      pointer-events: none;
+    }
+
+    .mascot-bubble {
+      position: absolute;
+      bottom: 102px;
+      left: 0;
+      background: #23232c;
+      color: #fff;
+      border: 1px solid var(--primary);
+      border-radius: 12px;
+      padding: 6px 12px;
+      font-size: 0.78rem;
+      white-space: nowrap;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s;
+    }
+
+    .mascot-bubble.show {
+      opacity: 1;
+    }
+
+    /* =========================================
+       響應式設計 (RWD)
+       ========================================= */
+    @media (max-width: 1024px) {
+      .container {
+        padding: 20px 14px 50px;
+      }
+
+      .scenario-tabs {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .mock-pc-topbar {
+        flex-wrap: wrap;
+      }
+
+      .mock-next-prompt {
+        order: 3;
+        max-width: 100%;
+        width: 100%;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .manual-header {
+        padding: 12px 14px;
+        justify-content: center;
+        text-align: center;
+      }
+
+      .brand-title h1 {
+        font-size: 1.08rem;
+      }
+
+      .header-actions {
+        width: 100%;
+        justify-content: center;
+      }
+
+      .nav-btn {
+        font-size: 0.82rem;
+        padding: 7px 12px;
+      }
+
+      .hero-banner {
+        padding: 20px 18px;
+      }
+
+      .hero-text h2 {
+        font-size: 1.38rem;
+      }
+
+      .hero-text p {
+        font-size: 0.9rem;
+      }
+
+      .toc-bar {
+        padding: 10px 12px;
+        gap: 6px;
+      }
+
+      .toc-chip {
+        font-size: 0.78rem;
+        padding: 5px 10px;
+      }
+
+      .simulator-wrapper {
+        padding: 16px 12px;
+      }
+
+      .sim-header h2 {
+        font-size: 1.2rem;
+      }
+
+      .sim-playback-toolbar {
+        width: 100%;
+      }
+
+      .sim-ctrl-btn {
+        flex: 1 1 auto;
+        justify-content: center;
+        font-size: 0.78rem;
+        padding: 6px 8px;
+      }
+
+      .scenario-tabs {
+        grid-template-columns: 1fr;
+      }
+
+      .mock-pc {
+        min-height: auto;
+      }
+
+      .mock-player-col {
+        border-right: none;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      }
+
+      .mock-video-box {
+        min-height: 170px;
+      }
+
+      .mock-qr-popup {
+        max-width: calc(100% - 24px);
+      }
+
+      .manual-section {
+        padding: 18px 14px;
+      }
+
+      .section-title {
+        font-size: 1.18rem;
+      }
+
+      .card-grid {
+        grid-template-columns: 1fr;
+      }
+
+      #floating-mascot {
+        width: 68px;
+        height: 68px;
+        left: 12px;
+        bottom: 12px;
+      }
+
+      .mascot-bubble {
+        bottom: 76px;
+        max-width: calc(100vw - 32px);
+        white-space: normal;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .sim-narration-bar {
+        padding: 10px 12px;
+      }
+
+      .sim-narration-text {
+        font-size: 0.85rem;
+      }
+
+      .mock-tabs {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .mock-admin-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <!-- 頂部導覽列 -->
+  <header class="manual-header">
+    <div class="brand-area">
+      <div class="brand-title">
+        <h1>卡拉OK神歡唱系統｜完整使用說明書</h1>
+        <p>成為卡拉OK神，不再只是夢想！</p>
+      </div>
+    </div>
+    <div class="header-actions">
+      <a class="nav-btn nav-btn-secondary" href="#simulator-section">
+        <i class="fas fa-mouse-pointer"></i> 動態滑鼠模擬
+      </a>
+      <a class="nav-btn nav-btn-primary" href="index.html">
+        <i class="fas fa-microphone-alt"></i> 前往歡唱主系統
+      </a>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- ===================================================
+         動態滑鼠操作模擬器
+         =================================================== -->
+    <section id="simulator-section" class="simulator-wrapper">
+      <div class="sim-header">
+        <div>
+          <h2><i class="fas fa-mouse-pointer"></i> 動態滑鼠操作模擬器</h2>
+          <p>選擇下方任一教學劇本，虛擬滑鼠將自動移動、點擊、輸入與拖曳，同步示範電腦端與手機端反應。</p>
+        </div>
+        <div class="sim-playback-toolbar">
+          <button type="button" class="sim-ctrl-btn active-play" id="sim-play-btn"><i class="fas fa-pause"></i> 暫停</button>
+          <button type="button" class="sim-ctrl-btn" id="sim-prev-btn"><i class="fas fa-step-backward"></i> 上一步</button>
+          <button type="button" class="sim-ctrl-btn" id="sim-next-btn"><i class="fas fa-step-forward"></i> 下一步</button>
+          <button type="button" class="sim-ctrl-btn" id="sim-replay-btn"><i class="fas fa-redo"></i> 重播劇本</button>
+          <button type="button" class="sim-ctrl-btn" id="sim-speed-btn"><i class="fas fa-tachometer-alt"></i> 1.0x</button>
+        </div>
+      </div>
+
+      <!-- 10 大劇本切換 -->
+      <div class="scenario-tabs" id="scenario-tabs">
+        <button type="button" class="scenario-btn active" data-scenario="0">
+          <span class="scenario-num">1</span>
+          <span class="scenario-label">搜尋點歌、標籤與網址點播</span>
+        </button>
+        <button type="button" class="scenario-btn" data-scenario="1">
+          <span class="scenario-num">2</span>
+          <span class="scenario-label">待播管理、本機檔與匯出入</span>
+        </button>
+        <button type="button" class="scenario-btn" data-scenario="2">
+          <span class="scenario-num">3</span>
+          <span class="scenario-label">我的最愛與播放記錄重播</span>
+        </button>
+        <button type="button" class="scenario-btn" data-scenario="3">
+          <span class="scenario-num">4</span>
+          <span class="scenario-label">導唱/歡唱、迴音與升降 Key</span>
+        </button>
+        <button type="button" class="scenario-btn" data-scenario="4">
+          <span class="scenario-num">5</span>
+          <span class="scenario-label">頂部快捷與舞臺播放控制</span>
+        </button>
+        <button type="button" class="scenario-btn" data-scenario="5">
+          <span class="scenario-num">6</span>
+          <span class="scenario-label">手機掃碼、分享與房號連線</span>
+        </button>
+        <button type="button" class="scenario-btn" data-scenario="6">
+          <span class="scenario-num">7</span>
+          <span class="scenario-label">手機點歌、預覽、最愛與進度</span>
+        </button>
+        <button type="button" class="scenario-btn" data-scenario="7">
+          <span class="scenario-num">8</span>
+          <span class="scenario-label">手機管理員遙控與互動彈幕</span>
+        </button>
+        <button type="button" class="scenario-btn" data-scenario="8">
+          <span class="scenario-num">9</span>
+          <span class="scenario-label">系統設定密碼與暫存管理</span>
+        </button>
+        <button type="button" class="scenario-btn" data-scenario="9">
+          <span class="scenario-num">10</span>
+          <span class="scenario-label">鍵盤快捷鍵操作</span>
+        </button>
+      </div>
+
+      <!-- 解說字幕條 -->
+      <div class="sim-narration-bar">
+        <span class="sim-step-badge" id="sim-step-badge">步驟 1 / 5</span>
+        <div class="sim-narration-text" id="sim-narration-text">準備載入操作示範...</div>
+        <div class="sim-key-badge" id="sim-key-badge"><i class="fas fa-keyboard"></i> <span id="sim-key-text">Space</span></div>
+      </div>
+
+      <div class="sim-progress-dots" id="sim-progress-dots"></div>
+
+      <!-- 模擬雙機舞臺 -->
+      <div class="sim-stage" id="sim-stage">
+        <div class="sim-devices-grid">
+          <!-- 左側：電腦端模擬視窗 -->
+          <div class="mock-pc" id="mock-pc">
+            <div class="mock-pc-topbar">
+              <div style="display:flex; flex-direction:column; line-height:1.15;">
+                <span class="mock-pc-title" style="font-size:0.84rem;">卡拉OK神歡唱系統</span>
+                <span style="font-size:0.62rem; color:#888;">成為卡拉OK神，不再只是夢想！</span>
+              </div>
+              <div class="mock-next-prompt">
+                <span><i class="fas fa-bullhorn" style="color:var(--primary);"></i> <span id="m-next-song">下一首：告白氣球 (KTV版)</span></span>
+                <div class="mock-top-actions">
+                  <button type="button" class="mock-icon-btn" id="m-top-play" title="播放 / 暫停" style="width:auto; padding:0 6px; gap:2px;"><i class="fas fa-play"></i><i class="fas fa-pause"></i></button>
+                  <button type="button" class="mock-icon-btn" id="m-top-skip" title="切歌"><i class="fas fa-step-forward"></i></button>
+                  <button type="button" class="mock-icon-btn" id="m-top-rew" title="倒轉 10 秒"><i class="fas fa-undo"></i></button>
+                  <button type="button" class="mock-icon-btn" id="m-top-fwd" title="快轉 10 秒"><i class="fas fa-redo"></i></button>
+                  <button type="button" class="mock-icon-btn" id="m-top-fx" title="霓虹模式"><i class="fas fa-magic"></i></button>
+                  <button type="button" class="mock-icon-btn" id="m-top-mode" title="切換播放模式"><i class="fas fa-repeat"></i></button>
+                  <button type="button" class="mock-icon-btn" id="m-top-auto" title="公播模式"><i class="fas fa-infinity"></i></button>
+                </div>
+              </div>
+              <button type="button" class="mock-icon-btn" id="m-settings-btn" title="系統設定"><i class="fas fa-key"></i></button>
+            </div>
+
+            <div class="mock-pc-body">
+              <!-- 播放器與下方控制列 -->
+              <div class="mock-player-col">
+                <div class="mock-video-box" id="m-video-box" style="background:#000;">
+                  <div class="mock-danmaku-layer" id="m-danmaku-layer"></div>
+                  <span class="mock-video-badge" id="m-source-badge">本機高音質檔案（支援完整音訊特效）</span>
+                  <div class="mock-video-song" id="m-now-playing"><i class="fas fa-music"></i> 正在播放：晴天 - 本機伴奏.mp4</div>
+                  <div class="mock-video-time" id="m-video-time">01:24 / 04:29 ｜ 狀態：播放中</div>
+                </div>
+
+                <div class="mock-controls-row">
+                  <div style="font-weight:700; font-size:0.82rem; color:#fff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" id="m-song-title-bar">
+                    晴天 - 本機伴奏.mp4
+                  </div>
+                  <div class="mock-ctrl-line">
+                    <span class="mock-pill-btn" id="m-vol-wrap" style="background:rgba(255,255,255,0.04); gap:5px;">
+                      <i class="fas fa-volume-up" style="color:var(--primary);"></i>
+                      <input type="range" id="m-vol-slider" min="0" max="100" value="100" disabled style="width:52px; accent-color:var(--primary); height:4px; pointer-events:none;">
+                      <span id="m-vol-val" style="font-size:0.66rem; color:#aaa;">100%</span>
+                    </span>
+                    <span class="mock-pill-btn" id="m-fs-btn" style="background:#03dac6; color:#000; border-color:#03dac6; font-weight:700;"><i class="fas fa-expand"></i> 全螢幕</span>
+                    <span class="mock-pill-btn" id="m-skip-btn" style="background:linear-gradient(135deg,#bb86fc,#7c4dff); color:#fff; border:none; font-weight:700;"><i class="fas fa-step-forward"></i> 切歌</span>
+                    <span class="mock-pill-btn" id="m-mode-btn"><i class="fas fa-repeat"></i> <span id="m-mode-text">全曲循環</span></span>
+                    <span class="mock-pill-btn" id="m-autoplay-btn"><i class="fas fa-infinity"></i> 公播</span>
+                  </div>
+
+                  <div class="mock-audio-fx" id="m-audio-fx">
+                    <span class="mock-pill-btn" id="m-echo-btn"><i class="fas fa-microphone-alt"></i> 迴音</span>
+                    <div class="mock-knob-wrap" id="m-vocal-knob-wrap">
+                      <span id="m-guide-label" style="color: var(--secondary); font-weight:700;">導唱</span>
+                      <div class="mock-knob" id="m-karaoke-knob"></div>
+                      <span id="m-sing-label" style="color: #888;">歡唱</span>
+                    </div>
+                    <span class="mock-pill-btn" id="m-key-up" style="border-radius:999px; background:rgba(187,134,252,0.18); border-color:rgba(187,134,252,0.45); color:#e4d4ff;">升 ♯ +</span>
+                    <span class="mock-pill-btn" id="m-key-display" style="background: rgba(3,218,198,0.16); color: var(--secondary); font-weight:700;">原調</span>
+                    <div class="mock-scale-dots" id="m-scale-dots">
+                      <span class="mock-scale-dot"></span><span class="mock-scale-dot"></span><span class="mock-scale-dot"></span>
+                      <span class="mock-scale-dot"></span><span class="mock-scale-dot"></span><span class="mock-scale-dot active"></span>
+                      <span class="mock-scale-dot"></span><span class="mock-scale-dot"></span><span class="mock-scale-dot"></span>
+                      <span class="mock-scale-dot"></span><span class="mock-scale-dot"></span>
+                    </div>
+                    <span class="mock-pill-btn" id="m-key-down" style="border-radius:999px; background:rgba(187,134,252,0.18); border-color:rgba(187,134,252,0.45); color:#e4d4ff;">- 降 ♭</span>
+                    <span class="mock-pill-btn" id="m-key-reset">原調</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 右側四大分頁 -->
+              <div class="mock-sidebar-col">
+                <div class="mock-tabs">
+                  <div class="mock-tab active" id="m-tab-playlist"><i class="fas fa-list"></i> 待播</div>
+                  <div class="mock-tab" id="m-tab-search"><i class="fas fa-search"></i> 搜尋</div>
+                  <div class="mock-tab" id="m-tab-fav"><i class="fas fa-heart"></i> 最愛</div>
+                  <div class="mock-tab" id="m-tab-hist"><i class="fas fa-history"></i> 記錄</div>
+                </div>
+                <div class="mock-tab-body" id="m-tab-body">
+                  <!-- 動態切換內容由 JS 渲染 -->
+                </div>
+              </div>
+            </div>
+
+            <!-- 模擬電腦端浮動元素 -->
+            <div class="mock-fab" id="m-mobile-fab" title="手機遠端點歌">
+              <i class="fas fa-mobile-alt"></i>
+            </div>
+
+            <div class="mock-qr-popup" id="m-qr-popup">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; font-weight:700; color:var(--primary);">
+                <span><i class="fas fa-mobile-alt"></i> 手機點歌連線</span>
+                <span id="m-close-qr" style="color:#999;"><i class="fas fa-times"></i></span>
+              </div>
+              <div style="display:flex; justify-content:space-between; align-items:center; background:rgba(187,134,252,0.14); padding:4px 7px; border-radius:6px;">
+                <span>房號：<strong id="m-room-code" style="color:var(--secondary);">KTV888</strong></span>
+                <span style="display:flex; gap:4px;">
+                  <span id="m-copy-room" style="color:#fff;"><i class="fas fa-copy"></i></span>
+                  <span id="m-refresh-room" style="color:var(--primary);"><i class="fas fa-sync-alt"></i></span>
+                </span>
+              </div>
+              <div class="mock-qr-grid" aria-hidden="true">
+                <div class="mock-qr-cell"></div><div class="mock-qr-cell"></div><div class="mock-qr-cell w"></div><div class="mock-qr-cell"></div><div class="mock-qr-cell"></div>
+                <div class="mock-qr-cell"></div><div class="mock-qr-cell w"></div><div class="mock-qr-cell"></div><div class="mock-qr-cell w"></div><div class="mock-qr-cell"></div>
+                <div class="mock-qr-cell w"></div><div class="mock-qr-cell"></div><div class="mock-qr-cell"></div><div class="mock-qr-cell"></div><div class="mock-qr-cell w"></div>
+                <div class="mock-qr-cell"></div><div class="mock-qr-cell w"></div><div class="mock-qr-cell"></div><div class="mock-qr-cell w"></div><div class="mock-qr-cell"></div>
+                <div class="mock-qr-cell"></div><div class="mock-qr-cell"></div><div class="mock-qr-cell w"></div><div class="mock-qr-cell"></div><div class="mock-qr-cell"></div>
+              </div>
+              <div style="display:flex; justify-content:space-between; align-items:center; color:#bbb; font-size:0.68rem;">
+                <span>狀態：已就緒</span>
+                <span style="display:flex; gap:6px;">
+                  <span id="m-copy-link" style="color:var(--secondary);"><i class="fas fa-copy"></i> 複製</span>
+                  <span id="m-share-link" style="color:var(--primary);"><i class="fas fa-share-alt"></i> 分享</span>
+                </span>
+              </div>
+            </div>
+
+            <div class="mock-settings-modal" id="m-settings-modal">
+              <div class="mock-settings-card">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; color:var(--primary); font-weight:700;">
+                  <span><i class="fas fa-cog"></i> 系統設定</span>
+                  <span id="m-close-settings" style="color:#aaa;"><i class="fas fa-times"></i></span>
+                </div>
+                <div style="margin-bottom:6px; color:#ddd;">手機端管理員密碼：</div>
+                <div style="display:flex; gap:6px; margin-bottom:10px;">
+                  <input type="text" class="mock-input" id="m-admin-pass-input" value="" placeholder="預設空白" readonly>
+                  <span class="mock-pill-btn purple-active" id="m-save-pass-btn">儲存</span>
+                </div>
+                <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:10px;" id="m-cache-toggle-row">
+                  <span style="color:#ccc;"><i class="fas fa-save" style="color:var(--secondary);"></i> 網頁自動暫存</span>
+                  <span id="m-cache-status" style="color:var(--secondary); font-weight:700;"><i class="fas fa-check"></i> 已開啟</span>
+                </div>
+                <div id="m-clear-cache-btn" style="text-align:center; padding:7px; border-radius:8px; background:rgba(207,102,121,0.2); border:1px solid var(--danger); color:var(--danger); font-weight:700;">
+                  <i class="fas fa-broom"></i> 一鍵清除全部網頁暫存
+                </div>
+              </div>
+            </div>
+
+            <div class="mock-toast" id="m-toast">操作完成</div>
+          </div>
+
+          <!-- 右側：手機端遙控器模擬 -->
+          <div class="mock-phone" id="mock-phone">
+            <div class="mock-phone-notch"></div>
+            <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+              <div>
+                <div style="font-weight:800; font-size:0.84rem; color:var(--primary);">卡拉OK神歡唱系統</div>
+                <div style="font-size:0.62rem; color:#888;">成為卡拉OK神，不再只是夢想！</div>
+              </div>
+              <span class="mock-icon-btn" id="mp-admin-lock-btn" title="解鎖管理員模式" style="border-radius:50%;"><i class="fas fa-cog"></i></span>
+            </div>
+
+            <div class="mock-phone-room">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <span id="mp-conn-badge" style="font-size:0.68rem; color:#ff9800;"><i class="fas fa-circle" style="font-size:0.55rem;"></i> 尚未連線主機</span>
+                <span style="display:flex; gap:4px; font-size:0.66rem; color:var(--secondary);">
+                  <i class="fas fa-copy" title="複製房號"></i>
+                  <i class="fas fa-share-alt" title="分享邀請" style="color:var(--primary);"></i>
+                </span>
+              </div>
+              <div style="display:flex; gap:4px;">
+                <input type="text" class="mock-input" id="mp-room-input" value="" placeholder="輸入 6 碼房間代碼" readonly style="text-align:center;">
+                <span class="mock-pill-btn active" id="mp-connect-btn">連線</span>
+              </div>
+              <div style="display:flex; justify-content:space-between; align-items:center; font-size:0.68rem; color:#bbb;">
+                <span id="mp-now-song" style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;"><i class="fas fa-music" style="color:var(--secondary);"></i> 晴天 - 本機伴奏</span>
+                <span id="mp-key-badge" style="color:var(--secondary); font-weight:700;">原調</span>
+              </div>
+              <div id="mp-progress-bar" style="height:4px; border-radius:99px; background:#2c2c38; overflow:hidden;">
+                <div id="mp-progress-fill" style="width:35%; height:100%; background:var(--secondary); transition:width 0.3s;"></div>
+              </div>
+            </div>
+
+            <div class="mock-phone-tabs">
+              <div class="mock-tab" id="mp-tab-search"><i class="fas fa-search"></i> 點歌</div>
+              <div class="mock-tab" id="mp-tab-fav"><i class="fas fa-heart"></i> 最愛</div>
+              <div class="mock-tab active" id="mp-tab-admin"><i class="fas fa-list"></i> 待播</div>
+            </div>
+
+            <div class="mock-phone-body" id="mp-body">
+              <div id="mp-admin-view" style="display:flex; flex-direction:column; gap:6px;">
+                <div style="font-size:0.7rem; color:var(--secondary); font-weight:700;"><i class="fas fa-user-shield"></i> 管理員模式</div>
+                <div class="mock-admin-grid" id="mp-admin-grid">
+                  <div class="mock-admin-btn" id="mp-btn-qr" style="background:#ff00ff;"><i class="fas fa-qrcode"></i> QRcode</div>
+                  <div class="mock-admin-btn" id="mp-btn-play" style="background:#2e7d32;"><i class="fas fa-play"></i><i class="fas fa-pause"></i> 播放/暫停</div>
+                  <div class="mock-admin-btn" id="mp-btn-skip" style="background:#c62828;"><i class="fas fa-step-forward"></i> 切歌</div>
+                  <div class="mock-admin-btn" id="mp-btn-rew" style="background:#ff9800; color:#000;"><i class="fas fa-undo"></i> -10s</div>
+                  <div class="mock-admin-btn" id="mp-btn-fwd" style="background:#ffc107; color:#000;"><i class="fas fa-redo"></i> +10s</div>
+                  <div class="mock-admin-btn" id="mp-btn-fs" style="background:#444;"><i class="fas fa-expand"></i> 全螢幕</div>
+                </div>
+                <div style="display:flex; align-items:center; gap:6px; background:rgba(255,255,255,0.05); padding:4px 8px; border-radius:7px;">
+                  <i class="fas fa-volume-down" style="color:#888; font-size:0.7rem;"></i>
+                  <input type="range" min="0" max="100" value="100" disabled style="flex:1; accent-color:var(--primary); height:4px; pointer-events:none;">
+                  <i class="fas fa-volume-up" style="color:#888; font-size:0.7rem;"></i>
+                </div>
+                <div class="mock-admin-grid">
+                  <div class="mock-admin-btn" id="mp-btn-guide" style="background:#e91e63;"><i class="fas fa-microphone-alt"></i> 導唱</div>
+                  <div class="mock-admin-btn" id="mp-btn-sing" style="background:#9c27b0;"><i class="fas fa-microphone-slash"></i> 歡唱</div>
+                  <div class="mock-admin-btn" id="mp-btn-echo" style="background:#00796b;"><i class="fas fa-microphone-alt"></i> 迴音</div>
+                  <div class="mock-admin-btn" id="mp-btn-kdown" style="background:#2196f3;"><i class="fas fa-arrow-down"></i> 降KEY</div>
+                  <div class="mock-admin-btn" id="mp-btn-kreset" style="background:#607d8b;"><i class="fas fa-music"></i> 原調</div>
+                  <div class="mock-admin-btn" id="mp-btn-kup" style="background:#4caf50;"><i class="fas fa-arrow-up"></i> 升KEY</div>
+                  <div class="mock-admin-btn" id="mp-btn-fx" style="background:linear-gradient(45deg,#ff00ff,#00ffff);"><i class="fas fa-magic"></i> 霓虹模式</div>
+                  <div class="mock-admin-btn" id="mp-btn-mode" style="background:#3f51b5;"><i class="fas fa-repeat"></i> 全曲循環</div>
+                  <div class="mock-admin-btn" id="mp-btn-auto" style="background:#5d4037;"><i class="fas fa-infinity"></i> 公播</div>
+                </div>
+
+                <div class="mock-danmaku-box">
+                  <div style="font-weight:700; color:var(--secondary); font-size:0.7rem;">
+                    <i class="fas fa-comment-dots"></i> 傳送大螢幕互動彈幕
+                  </div>
+                  <div class="mock-danmaku-quick">
+                    <span class="mock-pill-btn" id="mp-dm-god"><i class="fas fa-bolt" style="color:#ffd54f;"></i> 太神啦</span>
+                    <span class="mock-pill-btn" id="mp-dm-good"><i class="fas fa-thumbs-up" style="color:#03dac6;"></i> 讚爆</span>
+                    <span class="mock-pill-btn" id="mp-dm-love"><i class="fas fa-heart" style="color:#ff4081;"></i> 愛心</span>
+                    <span class="mock-pill-btn" id="mp-dm-encore"><i class="fas fa-star" style="color:#bb86fc;"></i> 安可</span>
+                  </div>
+                  <div style="display:flex; gap:4px;">
+                    <input type="text" class="mock-input" id="mp-dm-input" value="" placeholder="輸入彈幕文字..." readonly>
+                    <span class="mock-pill-btn active" id="mp-dm-send"><i class="fas fa-paper-plane"></i></span>
+                  </div>
+                </div>
+              </div>
+
+              <div id="mp-search-view" style="display:none; flex-direction:column; gap:6px;">
+                <div style="display:flex; gap:4px;">
+                  <input type="text" class="mock-input" id="mp-search-input" value="" placeholder="歌手、歌名或貼上網址..." readonly>
+                  <span class="mock-pill-btn active" id="mp-search-go"><i class="fas fa-search"></i> 搜尋</span>
+                </div>
+                <div class="mock-tags-row">
+                  <span class="mock-tag active"><i class="fas fa-microphone"></i> KTV</span>
+                  <span class="mock-tag"><i class="fas fa-music"></i> 伴奏</span>
+                  <span class="mock-tag"><i class="fas fa-volume-mute"></i> 去人聲</span>
+                  <span class="mock-tag"><i class="fas fa-compact-disc"></i> 純音樂</span>
+                  <span class="mock-tag"><i class="fas fa-align-left"></i> 歌詞版</span>
+                </div>
+                <div class="mock-list-item">
+                  <span class="mock-list-title">五月天 - 溫柔 (KTV版)</span>
+                  <span style="display:flex; gap:4px;">
+                    <span class="mock-pill-btn" id="mp-preview-btn"><i class="fas fa-play-circle"></i> 預覽</span>
+                    <span class="mock-pill-btn active" id="mp-req-btn"><i class="fas fa-plus"></i> 點播</span>
+                  </span>
+                </div>
+                <div id="mp-preview-box" style="display:none; background:#1c1c24; border:1px solid var(--primary); border-radius:8px; padding:6px; text-align:center; font-size:0.7rem;">
+                  <i class="fas fa-film" style="color:var(--secondary);"></i> 試聽預覽中：五月天 - 溫柔
+                </div>
+              </div>
+
+              <div id="mp-fav-view" style="display:none; flex-direction:column; gap:6px;">
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                  <span style="color:#aaa; font-weight:700;"><i class="fas fa-heart" style="color:#ff4081;"></i> 手機收藏歌單</span>
+                  <span class="mock-pill-btn" id="mp-clear-cache-btn" style="color:var(--danger); border-color:var(--danger);"><i class="fas fa-broom"></i> 一鍵清除暫存</span>
+                </div>
+                <div class="mock-list-item">
+                  <span class="mock-list-title">周杰倫 - 晴天</span>
+                  <span class="mock-pill-btn active" id="mp-fav-play"><i class="fas fa-plus"></i> 點播</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 虛擬動態滑鼠游標 -->
+        <div class="virtual-cursor" id="virtual-cursor">
+          <i class="fas fa-mouse-pointer" style="font-size:22px; color:#ffffff; text-shadow:0 2px 6px rgba(0,0,0,0.9);"></i>
+          <div class="cursor-tooltip" id="cursor-tooltip">準備就緒</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================
+         第一章：系統總覽與介面導覽
+         =================================================== -->
+    <section id="sec-overview" class="manual-section">
+      <h2 class="section-title"><i class="fas fa-desktop"></i> 1. 系統總覽與雙端介面導覽</h2>
+      <p>
+        「卡拉OK神歡唱系統」採用<strong>免安裝、純瀏覽器運行</strong>架構，支援「電腦大螢幕端（<code>index.html</code>）」與「手機遠端點歌遙控端（<code>mobile.html</code>）」雙端即時同步，無論家用客廳投影或朋友聚會包廂都能立即開唱。
+      </p>
+      <div class="card-grid">
+        <div class="info-card">
+          <h3><i class="fas fa-tv"></i> 電腦大螢幕端五大區域</h3>
+          <ul>
+            <li><strong>頂部狀態列：</strong>顯示系統標題、下一首預約提示、7 顆管理員快捷控制鈕與右上角「系統設定（鑰匙圖示）」。</li>
+            <li><strong>主播放器舞臺：</strong>支援 YouTube 串流與本機影音播放，內含霓虹光影覆蓋層與大螢幕即時彈幕層。</li>
+            <li><strong>中控播放與音訊列：</strong>顯示目前曲名、音量滑桿、全螢幕、切歌、播放模式、公播，以及本機檔案專用的音訊特效群組。</li>
+            <li><strong>右側四大功能分頁：</strong>待播清單、搜尋點歌、我的最愛、最近播放記錄。</li>
+            <li><strong>浮動元件：</strong>右下角「手機遠端點歌懸浮球」。</li>
+          </ul>
+        </div>
+        <div class="info-card">
+          <h3><i class="fas fa-mobile-alt"></i> 手機遠端遙控三大分頁</h3>
+          <ul>
+            <li><strong>頂部連線與進度條：</strong>顯示 6 碼房間代碼、連線狀態、目前播放曲目、升降 Key 狀態與即時拖曳進度條。</li>
+            <li><strong>點歌分頁：</strong>輸入關鍵字或網址搜尋點歌，搭配 5 大 KTV 快捷標籤，可先預覽試聽再點播。</li>
+            <li><strong>最愛分頁：</strong>管理手機端個人收藏歌單，支援一鍵點歌與一鍵清除暫存。</li>
+            <li><strong>待播分頁：</strong>內含大螢幕互動彈幕發送面板、待播清單檢視，以及解鎖後的完整「管理員遠端控制臺」。</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================
+         第二章：搜尋與點歌完整教學
+         =================================================== -->
+    <section id="sec-search" class="manual-section">
+      <h2 class="section-title"><i class="fas fa-search"></i> 2. 搜尋與點歌完整教學</h2>
+      <div class="card-grid">
+        <div class="info-card">
+          <h3><i class="fas fa-keyboard"></i> 關鍵字與網址直接點歌</h3>
+          <ul>
+            <li>切換至右側 <strong>「搜尋」</strong> 分頁，在輸入框輸入歌名、歌手或直接貼上 <strong>YouTube 影片／播放清單網址</strong>。</li>
+            <li>按下 <kbd>Enter</kbd> 或點擊放大鏡搜尋鈕，系統會載入搜尋結果；滑到底部可點擊<strong>「載入更多」</strong>展開更多結果。</li>
+          </ul>
+        </div>
+        <div class="info-card">
+          <h3><i class="fas fa-tags"></i> 五大 KTV 專用快捷標籤</h3>
+          <p>搜尋框下方內建五個一鍵標籤，點擊後會自動附加或組合關鍵字篩選最適合歡唱的版本：</p>
+          <ul>
+            <li><code>KTV</code>：搜尋帶歌詞字幕的 KTV 伴唱版本</li>
+            <li><code>伴奏</code>：搜尋純伴奏版本</li>
+            <li><code>去人聲</code>：搜尋無人聲純伴唱帶</li>
+            <li><code>純音樂</code>：搜尋純器樂演奏版本</li>
+            <li><code>歌詞版</code>：搜尋動態或靜態歌詞版</li>
+          </ul>
+        </div>
+        <div class="info-card">
+          <h3><i class="fas fa-plus-circle"></i> 點歌、插播、預覽與最愛</h3>
+          <ul>
+            <li><strong>加入待播：</strong>排入目前待播清單尾端；若目前無歌曲播放，會立即自動開始播放。</li>
+            <li><strong>插播（置頂下一首）：</strong>將歌曲直接移動或安插到「目前播放歌曲的下一首」，搶麥必備！</li>
+            <li><strong>預覽試聽（手機端）：</strong>點擊歌曲可先在手機端預覽視窗確認版本是否正確，再決定是否送出點播。</li>
+            <li><strong>加入最愛（愛心）：</strong>收藏至「最愛」分頁，方便下次聚會快速開唱，也供「公播模式」自動選歌。</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================
+         第三章：待播清單、本機檔案與歌單備份
+         =================================================== -->
+    <section id="sec-playlist" class="manual-section">
+      <h2 class="section-title"><i class="fas fa-list"></i> 3. 待播清單、本機檔案與歌單匯出入</h2>
+      <div class="table-responsive">
+      <table class="spec-table">
+        <thead>
+          <tr>
+            <th>按鈕 / 功能</th>
+            <th>圖示</th>
+            <th>詳細說明與使用時機</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>匯入本機影片 / 音檔</strong></td>
+            <td><i class="fas fa-folder-open" style="color:var(--secondary)"></i></td>
+            <td>支援一次多選電腦內的 MP4、WebM、MP3、WAV 等本機影音檔加入待播。<strong>本機檔案可完整啟用「導唱/歡唱去人聲」、「迴音」與「升降 Key」特效！</strong></td>
+          </tr>
+          <tr>
+            <td><strong>匯出清單</strong></td>
+            <td><i class="fas fa-file-export" style="color:var(--primary)"></i></td>
+            <td>將目前的待播清單匯出成 <code>.json</code> 檔案下載保存，方便保存派對歌單或傳給朋友。</td>
+          </tr>
+          <tr>
+            <td><strong>匯入清單</strong></td>
+            <td><i class="fas fa-file-import" style="color:var(--primary)"></i></td>
+            <td>讀取先前匯出的 <code>.json</code> 歌單檔，快速還原整份待播清單。</td>
+          </tr>
+          <tr>
+            <td><strong>清空待播清單</strong></td>
+            <td><i class="fas fa-trash-alt" style="color:var(--danger)"></i></td>
+            <td>一鍵清空目前所有待播曲目，重新安排歌單。</td>
+          </tr>
+          <tr>
+            <td><strong>插播 / 刪除單首</strong></td>
+            <td><i class="fas fa-arrow-up"></i> / <i class="fas fa-times"></i></td>
+            <td>在待播清單每首歌曲右側，可點擊插播至下一首、直接點擊曲目跳播，或移除單首歌曲。</td>
+          </tr>
+        </tbody>
+      </table>
+      </div>
+    </section>
+
+    <!-- ===================================================
+         第四章：專業音訊控制臺
+         =================================================== -->
+    <section id="sec-audio" class="manual-section">
+      <h2 class="section-title"><i class="fas fa-sliders-h"></i> 4. 專業音訊控制臺（導唱 / 歡唱、迴音、升降 Key）</h2>
+      <div class="card-grid">
+        <div class="info-card">
+          <h3><i class="fas fa-microphone-slash"></i> 導唱 / 歡唱旋鈕</h3>
+          <p>
+            點擊中控列的撥動旋鈕可切換 <strong>「導唱」</strong> 與 <strong>「歡唱」</strong> 模式：
+          </p>
+          <ul>
+            <li><strong>導唱模式：</strong>保留完整原唱人聲與伴奏，適合不熟旋律時跟唱。</li>
+            <li><strong>歡唱模式：</strong>透過即時相位反相處理消除中央聲道人聲，保留左右聲道伴奏，立刻變身伴唱帶！</li>
+          </ul>
+        </div>
+        <div class="info-card">
+          <h3><i class="fas fa-microphone-alt"></i> KTV 包廂空間迴音</h3>
+          <p>
+            點擊 <strong>「迴音」</strong> 按鈕即可開啟立體聲延遲混響效果，讓聲音更有 KTV 包廂的空間立體感與臨場氛圍。
+          </p>
+        </div>
+        <div class="info-card">
+          <h3><i class="fas fa-music"></i> 升降 Key（-12 至 +12 半音）</h3>
+          <ul>
+            <li>點擊 <strong>「升 ♯ +」</strong> 每次升 1 個半音，最高 <code>♯ 12</code>；點擊 <strong>「- 降 ♭」</strong> 每次降 1 個半音，最低 <code>♭ 12</code>。</li>
+            <li>中央顯示目前的調性與 <strong>11 顆視覺音階指示點</strong>，升調向左亮起、降調向右亮起。</li>
+            <li>點擊 <strong>「原調」</strong> 按鈕可一鍵歸零。系統還會<strong>自動記憶每首歌曲上次調整的 Key 值</strong>，下次播放自動套用！</li>
+          </ul>
+        </div>
+      </div>
+      <div class="callout callout-warn">
+        <i class="fas fa-exclamation-triangle" style="margin-top:3px;"></i>
+        <div>
+          <strong>相容模式重要說明：</strong>當播放 <strong>YouTube 線上影片</strong> 時，受限於瀏覽器跨網域安全政策（CORS），音訊特效群組會自動隱藏，手機端會顯示「相容模式（不支援升降 Key 與去人聲）」。若需要完整升降 Key、迴音與去人聲體驗，請使用待播清單左上角的「本機影片/音檔」功能匯入影音檔案！
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================
+         第五章：播放模式、公播、霓虹與全螢幕
+         =================================================== -->
+    <section id="sec-stage" class="manual-section">
+      <h2 class="section-title"><i class="fas fa-magic"></i> 5. 播放模式、公播、霓虹與全螢幕</h2>
+      <div class="card-grid">
+        <div class="info-card">
+          <h3><i class="fas fa-repeat"></i> 播放模式切換</h3>
+          <p>點擊「播放模式」按鈕可在 <strong>「全曲循環」</strong> 與 <strong>「隨機播放」</strong> 之間切換，狀態會同步顯示在電腦端與手機管理員面板。</p>
+        </div>
+        <div class="info-card">
+          <h3><i class="fas fa-infinity"></i> 公播模式（防冷場續播）</h3>
+          <p>開啟「公播」後，當待播清單全部播完且無人點歌時，系統會自動從您的<strong>「我的最愛」</strong>或<strong>「最近播放記錄」</strong>中挑選歌曲接續播放，讓現場音樂不間斷。</p>
+        </div>
+        <div class="info-card">
+          <h3><i class="fas fa-lightbulb"></i> 霓虹模式（Neon FX）</h3>
+          <p>點擊頂部或手機端管理員面板的<strong>「霓虹模式」</strong>，大螢幕外框與舞臺會啟動動態炫彩霓虹光影特效，瞬間拉滿派對氣氛！</p>
+        </div>
+        <div class="info-card">
+          <h3><i class="fas fa-expand"></i> 全螢幕模式（保留掃碼）</h3>
+          <p>點擊「全螢幕」後，影片將填滿整個螢幕，同時<strong>貼心保留右下角「手機遠端點歌懸浮球」與「退出全螢幕按鈕」</strong>，賓客在全螢幕歡唱時依然能隨時掃碼點歌。</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================
+         第六章：手機遠端點歌與彈幕
+         =================================================== -->
+    <section id="sec-mobile" class="manual-section">
+      <h2 class="section-title"><i class="fas fa-mobile-alt"></i> 6. 手機遠端連線、管理員遙控與互動彈幕</h2>
+      <div class="card-grid">
+        <div class="info-card">
+          <h3><i class="fas fa-qrcode"></i> 四種方式輕鬆連線</h3>
+          <ul>
+            <li>點擊電腦右下角 <strong>手機懸浮球</strong> 展開連線視窗。</li>
+            <li><strong>掃描 QR Code：</strong>手機相機掃碼即刻開啟專屬房號連結。</li>
+            <li><strong>輸入 6 碼房號：</strong>開啟 <code>mobile.html</code> 後輸入房號點擊「連線」。</li>
+            <li><strong>複製連結 / 分享邀請：</strong>傳送到 LINE 群組讓所有朋友一起點歌。</li>
+            <li>若想重置房間權限，可點擊房號旁的 <strong>「更換房號」</strong> 重新產生新代碼。</li>
+          </ul>
+        </div>
+        <div class="info-card">
+          <h3><i class="fas fa-user-shield"></i> 手機管理員遙控面板</h3>
+          <p>在手機端切換至「待播」分頁並點擊右上角鎖頭解鎖管理員模式後，即可遠端操控大螢幕：</p>
+          <ul>
+            <li><strong>QRcode 開關：</strong>遠端在電腦上彈出或關閉掃碼視窗</li>
+            <li><strong>播放 / 暫停 / 切歌 / -10s / +10s / 全螢幕</strong></li>
+            <li><strong>遠端音量滑桿</strong></li>
+            <li><strong>導唱 / 歡唱 / 迴音 / 降KEY / 原調 / 升KEY</strong>（本機檔案適用）</li>
+            <li><strong>霓虹模式 / 播放模式 / 公播開關</strong></li>
+          </ul>
+        </div>
+        <div class="info-card">
+          <h3><i class="fas fa-comment-dots"></i> 大螢幕互動彈幕</h3>
+          <p>免解鎖管理員！任何連線到房間的賓客都能在「待播」分頁發送即時彈幕：</p>
+          <ul>
+            <li><strong>4 個一鍵快捷彈幕：</strong>「<i class="fas fa-bolt" style="color:#ffd54f;"></i> 太神啦！」「<i class="fas fa-thumbs-up" style="color:#03dac6;"></i> 讚爆！」「<i class="fas fa-heart" style="color:#ff4081;"></i> 好好聽」「<i class="fas fa-star" style="color:#bb86fc;"></i> 安可！」</li>
+            <li><strong>自訂文字彈幕：</strong>輸入最多 30 字的應援詞送出，文字會直接從大螢幕右側彩色飛過！</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================
+         第七章：系統設定與資料暫存管理
+         =================================================== -->
+    <section id="sec-settings" class="manual-section">
+      <h2 class="section-title"><i class="fas fa-key"></i> 7. 系統設定與網頁暫存管理</h2>
+      <div class="card-grid">
+        <div class="info-card">
+          <h3><i class="fas fa-lock"></i> 手機端管理員密碼</h3>
+          <p>
+            點擊電腦端右上角 <strong>鑰匙圖示</strong> 開啟「系統設定」。密碼預設為<strong>空白（允許所有人解鎖）</strong>；在多人派對或公開場合建議設定專屬密碼並點擊「儲存」，防止其他人誤觸切歌或調整音量。
+          </p>
+        </div>
+        <div class="info-card">
+          <h3><i class="fas fa-save"></i> 網頁自動暫存與一鍵清除</h3>
+          <ul>
+            <li><strong>網頁自動暫存（預設開啟）：</strong>自動保留待播清單、我的最愛、播放記錄、歌曲 Key 值記憶與系統設定，重新整理網頁也不會遺失。</li>
+            <li><strong>一鍵清除全部網頁暫存：</strong>若使用公用電腦或想徹底重置系統，可在「系統設定」或手機端「最愛」分頁點擊一鍵清除全部暫存。</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================
+         第八章：鍵盤快捷鍵
+         =================================================== -->
+    <section id="sec-shortcuts" class="manual-section">
+      <h2 class="section-title"><i class="fas fa-keyboard"></i> 8. 鍵盤快捷鍵</h2>
+      <div class="table-responsive">
+      <table class="spec-table">
+        <thead>
+          <tr>
+            <th>鍵盤按鍵</th>
+            <th>對應動作</th>
+            <th>備註說明</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><kbd>Space</kbd>（空白鍵）</td>
+            <td>播放 / 暫停切換</td>
+            <td>在搜尋輸入框打字時會自動停用，避免空白鍵誤觸。</td>
+          </tr>
+          <tr>
+            <td><kbd>←</kbd> / <kbd>→</kbd>（左右方向鍵）</td>
+            <td>倒轉 5 秒 / 快轉 5 秒</td>
+            <td>註：頂部快捷列與手機遙控按鈕每次為倒轉 / 快轉 10 秒。</td>
+          </tr>
+          <tr>
+            <td><kbd>Ctrl</kbd> + <kbd>N</kbd></td>
+            <td>立即切歌（播放下一首）</td>
+            <td>快速跳至待播清單下一首曲目。</td>
+          </tr>
+        </tbody>
+      </table>
+      </div>
+    </section>
+  </main>
+
+  <!-- 頁尾與版權文字 -->
+  <footer class="manual-footer">
+    <a class="footer-fb-link" href="https://www.facebook.com/happyliyuchilltiger/" target="_blank" rel="noopener noreferrer">
+      <i class="fab fa-facebook"></i> <span>快樂鯉魚秋老虎</span>
+    </a>
+    <span>Copyright © Liyuchiutiger Gongminshen</span>
+  </footer>
+
+  <!-- 實體可拖曳吉祥物 -->
+  <div id="floating-mascot" title="把我移到任何地方！">
+    <img src="image/LiyuChillGuy.svg" alt="Mascot LiyuChillGuy">
+  </div>
+
+  <script>
+    (function () {
+      /* =====================================================
+         1. 實體浮動吉祥物拖曳互動
+         ===================================================== */
+      const mascot = document.getElementById('floating-mascot');
+      let mascotDragging = false;
+      let startX = 0, startY = 0, origLeft = 0, origTop = 0;
+
+      mascot.addEventListener('pointerdown', (e) => {
+        mascotDragging = true;
+        mascot.classList.add('dragging-mascot');
+        const rect = mascot.getBoundingClientRect();
+        startX = e.clientX;
+        startY = e.clientY;
+        origLeft = rect.left;
+        origTop = rect.top;
+        mascot.style.right = 'auto';
+        mascot.style.bottom = 'auto';
+        mascot.style.left = origLeft + 'px';
+        mascot.style.top = origTop + 'px';
+        mascot.setPointerCapture(e.pointerId);
+      });
+
+      mascot.addEventListener('pointermove', (e) => {
+        if (!mascotDragging) return;
+        const dx = e.clientX - startX;
+        const dy = e.clientY - startY;
+        const maxLeft = window.innerWidth - mascot.offsetWidth;
+        const maxTop = window.innerHeight - mascot.offsetHeight;
+        const nx = Math.max(0, Math.min(maxLeft, origLeft + dx));
+        const ny = Math.max(0, Math.min(maxTop, origTop + dy));
+        mascot.style.left = nx + 'px';
+        mascot.style.top = ny + 'px';
+      });
+
+      mascot.addEventListener('pointerup', () => {
+        if (!mascotDragging) return;
+        mascotDragging = false;
+        mascot.classList.remove('dragging-mascot');
+      });
+
+      /* =====================================================
+         2. 動態滑鼠操作模擬器核心引擎
+         ===================================================== */
+      const simStage = document.getElementById('sim-stage');
+      const cursor = document.getElementById('virtual-cursor');
+      const cursorTooltip = document.getElementById('cursor-tooltip');
+      const stepBadge = document.getElementById('sim-step-badge');
+      const narrationText = document.getElementById('sim-narration-text');
+      const keyBadge = document.getElementById('sim-key-badge');
+      const keyText = document.getElementById('sim-key-text');
+      const dotsContainer = document.getElementById('sim-progress-dots');
+
+      const playBtn = document.getElementById('sim-play-btn');
+      const prevBtn = document.getElementById('sim-prev-btn');
+      const nextBtn = document.getElementById('sim-next-btn');
+      const replayBtn = document.getElementById('sim-replay-btn');
+      const speedBtn = document.getElementById('sim-speed-btn');
+
+      // 模擬器內部狀態
+      const simState = {
+        pcTab: 'playlist',
+        phoneTab: 'admin',
+        searchQuery: '',
+        activeTag: '',
+        playlist: [
+          { title: '晴天 - 本機伴奏.mp4', playing: true },
+          { title: '告白氣球 (KTV版)', playing: false },
+          { title: '稻香 - 周杰倫 (去人聲)', playing: false }
+        ],
+        pitch: 0,
+        echo: false,
+        vocalMode: 'guide',
+        neon: false,
+        autoplay: false,
+        playMode: '全曲循環',
+        fullscreen: false,
+        qrOpen: false,
+        settingsOpen: false,
+        phoneConnected: false,
+        phoneAdminUnlocked: false,
+        phonePreviewOpen: false,
+        cacheEnabled: true,
+        paused: false
+      };
+
+      const mTabBody = document.getElementById('m-tab-body');
+      const mToast = document.getElementById('m-toast');
+      let toastTimer = null;
+
+      function showSimToast(msg) {
+        mToast.textContent = msg;
+        mToast.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => mToast.classList.remove('show'), 1800);
+      }
+
+      function spawnMockDanmaku(text, color, iconClass) {
+        const layer = document.getElementById('m-danmaku-layer');
+        const el = document.createElement('div');
+        el.className = 'mock-danmaku-item';
+        el.style.color = color || '#ffd54f';
+        el.style.top = (15 + Math.floor(Math.random() * 65)) + '%';
+        el.innerHTML = iconClass ? `<i class="${iconClass}"></i> ${text}` : text;
+        layer.appendChild(el);
+        setTimeout(() => el.remove(), 3700);
+      }
+
+      function renderMockTabs() {
+        const tabs = ['playlist', 'search', 'fav', 'hist'];
+        tabs.forEach(t => {
+          const el = document.getElementById('m-tab-' + t);
+          if (el) el.classList.toggle('active', simState.pcTab === t);
+        });
+
+        if (simState.pcTab === 'playlist') {
+          mTabBody.innerHTML = `
+            <div style="display:flex; justify-content:space-between; align-items:center; color:#ccc; font-weight:700;">
+              <span>待播清單 (${simState.playlist.length})</span>
+              <span style="display:flex; gap:5px;">
+                <span class="mock-pill-btn" id="m-local-btn" title="本機檔案"><i class="fas fa-folder-open"></i></span>
+                <span class="mock-pill-btn" id="m-export-btn" title="匯出"><i class="fas fa-file-export"></i></span>
+                <span class="mock-pill-btn" id="m-import-btn" title="匯入"><i class="fas fa-file-import"></i></span>
+                <span class="mock-pill-btn" id="m-clear-pl-btn" title="清空"><i class="fas fa-trash-alt"></i></span>
+              </span>
+            </div>
+            <div id="m-pl-items" style="display:flex; flex-direction:column; gap:5px;">
+              ${simState.playlist.map((item, idx) => `
+                <div class="mock-list-item ${item.playing ? 'playing' : ''}">
+                  <span class="mock-list-title">${item.playing ? '<i class="fas fa-play" style="color:var(--secondary);font-size:0.65rem;"></i> ' : ''}${item.title}</span>
+                  ${!item.playing ? `<span style="display:flex;gap:3px;"><span class="mock-pill-btn" id="m-insert-${idx}" style="padding:2px 5px;"><i class="fas fa-arrow-up"></i> 插播</span><span class="mock-pill-btn" id="m-del-${idx}" style="padding:2px 5px;color:var(--danger);"><i class="fas fa-times"></i></span></span>` : ''}
+                </div>
+              `).join('')}
+            </div>
+          `;
+        } else if (simState.pcTab === 'search') {
+          mTabBody.innerHTML = `
+            <div class="mock-search-row">
+              <input class="mock-input" id="m-search-input" value="${simState.searchQuery}" placeholder="搜尋或貼上網址..." readonly>
+              <span class="mock-pill-btn purple-active" id="m-search-go"><i class="fas fa-search"></i></span>
+            </div>
+            <div class="mock-tags-row">
+              <span class="mock-tag ${simState.activeTag === 'KTV' ? 'active' : ''}" id="m-tag-ktv"><i class="fas fa-microphone"></i> KTV</span>
+              <span class="mock-tag ${simState.activeTag === '伴奏' ? 'active' : ''}" id="m-tag-acc"><i class="fas fa-music"></i> 伴奏</span>
+              <span class="mock-tag ${simState.activeTag === '去人聲' ? 'active' : ''}" id="m-tag-nv"><i class="fas fa-volume-mute"></i> 去人聲</span>
+              <span class="mock-tag" id="m-tag-inst"><i class="fas fa-compact-disc"></i> 純音樂</span>
+              <span class="mock-tag" id="m-tag-lyrics"><i class="fas fa-align-left"></i> 歌詞版</span>
+            </div>
+            <div style="display:flex; flex-direction:column; gap:5px;">
+              <div class="mock-list-item">
+                <span class="mock-list-title">周杰倫 - 楓 (KTV字幕版)</span>
+                <span style="display:flex; gap:3px;">
+                  <span class="mock-pill-btn active" id="m-add-song-1"><i class="fas fa-plus"></i></span>
+                  <span class="mock-pill-btn" id="m-fav-song-1"><i class="fas fa-heart" style="color:#ff4081;"></i></span>
+                </span>
+              </div>
+              <div class="mock-list-item">
+                <span class="mock-list-title">周杰倫 - 七里香 (伴奏版)</span>
+                <span class="mock-pill-btn" id="m-insert-search-2"><i class="fas fa-bolt"></i> 插播</span>
+              </div>
+            </div>
+            <div style="text-align:center; padding-top:2px;">
+              <span class="mock-pill-btn" id="m-load-more" style="width:100%; justify-content:center;"><i class="fas fa-chevron-down"></i> 載入更多</span>
+            </div>
+          `;
+        } else if (simState.pcTab === 'fav') {
+          mTabBody.innerHTML = `
+            <div style="color:#ff4081; font-weight:700;"><i class="fas fa-heart"></i> 我的最愛歌單</div>
+            <div class="mock-list-item"><span class="mock-list-title">周杰倫 - 楓 (KTV字幕版)</span><span class="mock-pill-btn active" id="m-fav-play-1"><i class="fas fa-plus"></i> 點播</span></div>
+            <div class="mock-list-item"><span class="mock-list-title">五月天 - 突然好想你</span><span class="mock-pill-btn active" id="m-fav-play-2"><i class="fas fa-plus"></i> 點播</span></div>
+          `;
+        } else {
+          mTabBody.innerHTML = `
+            <div style="color:var(--secondary); font-weight:700;"><i class="fas fa-history"></i> 最近播放記錄</div>
+            <div class="mock-list-item"><span class="mock-list-title">晴天 - 本機伴奏.mp4</span><span class="mock-pill-btn" id="m-hist-replay-1"><i class="fas fa-redo"></i> 重播</span></div>
+            <div class="mock-list-item"><span class="mock-list-title">稻香 - 周杰倫</span><span class="mock-pill-btn" id="m-hist-replay-2"><i class="fas fa-redo"></i> 重播</span></div>
+          `;
+        }
+      }
+
+      function syncVisualUI() {
+        renderMockTabs();
+
+        // 音訊特效同步
+        document.getElementById('m-echo-btn').classList.toggle('active', simState.echo);
+        document.getElementById('m-karaoke-knob').classList.toggle('singing', simState.vocalMode === 'singing');
+        document.getElementById('m-guide-label').style.color = simState.vocalMode === 'guide' ? 'var(--secondary)' : '#888';
+        document.getElementById('m-sing-label').style.color = simState.vocalMode === 'singing' ? 'var(--primary)' : '#888';
+
+        const kd = document.getElementById('m-key-display');
+        if (simState.pitch === 0) kd.textContent = '原調';
+        else if (simState.pitch > 0) kd.textContent = '♯ ' + simState.pitch;
+        else kd.textContent = '♭ ' + Math.abs(simState.pitch);
+
+        const dots = document.querySelectorAll('#m-scale-dots .mock-scale-dot');
+        const activeIdx = Math.max(0, Math.min(10, 5 - simState.pitch));
+        dots.forEach((d, i) => d.classList.toggle('active', i === activeIdx));
+
+        // 舞臺狀態
+        const vbox = document.getElementById('m-video-box');
+        vbox.classList.toggle('neon-on', simState.neon);
+        vbox.classList.toggle('is-fullscreen', simState.fullscreen);
+        document.getElementById('m-fs-btn').classList.toggle('active', simState.fullscreen);
+        document.getElementById('m-autoplay-btn').classList.toggle('active', simState.autoplay);
+        document.getElementById('m-top-auto').classList.toggle('is-active', simState.autoplay);
+        document.getElementById('m-top-fx').classList.toggle('is-active', simState.neon);
+        document.getElementById('m-mode-text').textContent = simState.playMode;
+        document.getElementById('m-mode-btn').classList.toggle('purple-active', simState.playMode === '隨機播放');
+
+        // 彈窗與連線狀態
+        document.getElementById('m-qr-popup').classList.toggle('show', simState.qrOpen);
+        document.getElementById('m-settings-modal').classList.toggle('show', simState.settingsOpen);
+        document.getElementById('m-cache-status').innerHTML = simState.cacheEnabled
+          ? '<i class="fas fa-check"></i> 已開啟'
+          : '<i class="fas fa-times"></i> 已關閉';
+        document.getElementById('m-cache-status').style.color = simState.cacheEnabled ? 'var(--secondary)' : 'var(--danger)';
+
+        const connBadge = document.getElementById('mp-conn-badge');
+        connBadge.innerHTML = simState.phoneConnected
+          ? '<i class="fas fa-circle" style="font-size:0.55rem;"></i> 已連線 (KTV888)'
+          : '<i class="fas fa-circle" style="font-size:0.55rem;"></i> 尚未連線主機';
+        connBadge.style.color = simState.phoneConnected ? 'var(--secondary)' : '#ff9800';
+
+        // 手機分頁與預覽同步
+        document.getElementById('mp-tab-search').classList.toggle('active', simState.phoneTab === 'search');
+        document.getElementById('mp-tab-fav').classList.toggle('active', simState.phoneTab === 'fav');
+        document.getElementById('mp-tab-admin').classList.toggle('active', simState.phoneTab === 'admin');
+        document.getElementById('mp-search-view').style.display = simState.phoneTab === 'search' ? 'flex' : 'none';
+        document.getElementById('mp-fav-view').style.display = simState.phoneTab === 'fav' ? 'flex' : 'none';
+        document.getElementById('mp-admin-view').style.display = simState.phoneTab === 'admin' ? 'flex' : 'none';
+        document.getElementById('mp-preview-box').style.display = simState.phonePreviewOpen ? 'block' : 'none';
+
+        const lockBtn = document.getElementById('mp-admin-lock-btn');
+        lockBtn.innerHTML = '<i class="fas fa-cog"></i>';
+        lockBtn.classList.toggle('is-active', simState.phoneAdminUnlocked);
+      }
+
+      function resetSimState() {
+        simState.pcTab = 'playlist';
+        simState.phoneTab = 'admin';
+        simState.searchQuery = '';
+        simState.activeTag = '';
+        simState.playlist = [
+          { title: '晴天 - 本機伴奏.mp4', playing: true },
+          { title: '告白氣球 (KTV版)', playing: false },
+          { title: '稻香 - 周杰倫 (去人聲)', playing: false }
+        ];
+        simState.pitch = 0;
+        simState.echo = false;
+        simState.vocalMode = 'guide';
+        simState.neon = false;
+        simState.autoplay = false;
+        simState.playMode = '全曲循環';
+        simState.fullscreen = false;
+        simState.qrOpen = false;
+        simState.settingsOpen = false;
+        simState.phoneConnected = false;
+        simState.phoneAdminUnlocked = false;
+        simState.phonePreviewOpen = false;
+        simState.cacheEnabled = true;
+        simState.paused = false;
+        document.getElementById('m-now-playing').innerHTML = '<i class="fas fa-music"></i> 正在播放：晴天 - 本機伴奏.mp4';
+        document.getElementById('m-video-time').textContent = '01:24 / 04:29 ｜ 狀態：播放中';
+        document.getElementById('m-vol-val').textContent = '100%';
+        const volSlider = document.getElementById('m-vol-slider');
+        if (volSlider) volSlider.value = 100;
+        const songTitleBar = document.getElementById('m-song-title-bar');
+        if (songTitleBar) songTitleBar.textContent = '晴天 - 本機伴奏.mp4';
+        document.getElementById('mp-progress-fill').style.width = '35%';
+        document.getElementById('mp-room-input').value = '';
+        document.getElementById('mp-dm-input').value = '';
+        document.getElementById('mp-search-input').value = '';
+        document.getElementById('m-admin-pass-input').value = '';
+        keyBadge.classList.remove('show');
+        syncVisualUI();
+      }
+
+      // 移動虛擬滑鼠到指定元素並觸發點擊水波紋
+      let highlightedEl = null;
+      let isFastForwarding = false;
+      function moveCursorTo(selectorOrEl, tooltipMsg, clickEffect = true, onClickCallback = null) {
+        if (highlightedEl) {
+          highlightedEl.classList.remove('sim-target-highlight');
+          highlightedEl = null;
+        }
+        const target = typeof selectorOrEl === 'string' ? document.querySelector(selectorOrEl) : selectorOrEl;
+        if (!target) return;
+
+        const stageRect = simStage.getBoundingClientRect();
+        const tRect = target.getBoundingClientRect();
+        const x = tRect.left - stageRect.left + tRect.width * 0.5;
+        const y = tRect.top - stageRect.top + tRect.height * 0.5;
+
+        cursor.style.left = x + 'px';
+        cursor.style.top = y + 'px';
+        cursorTooltip.textContent = tooltipMsg || '';
+        cursorTooltip.classList.toggle('flip-left', x > stageRect.width - 150);
+        target.classList.add('sim-target-highlight');
+        highlightedEl = target;
+
+        if (isFastForwarding) {
+          if (typeof onClickCallback === 'function') onClickCallback();
+          return;
+        }
+
+        if (clickEffect) {
+          setTimeout(() => {
+            cursor.classList.add('clicking');
+            if (typeof onClickCallback === 'function') onClickCallback();
+            const ripple = document.createElement('div');
+            ripple.className = 'click-ripple';
+            ripple.style.left = x + 'px';
+            ripple.style.top = y + 'px';
+            simStage.appendChild(ripple);
+            setTimeout(() => {
+              cursor.classList.remove('clicking');
+              ripple.remove();
+            }, 520);
+          }, 420);
+        }
+      }
+
+      // 10 大詳細劇本定義（覆蓋全系統每一個功能）
+      const scenarios = [
+        // 劇本 1：搜尋點歌、標籤與網址點播
+        [
+          {
+            text: '步驟 1：將滑鼠移至右側邊欄的「搜尋」分頁並點擊切換。',
+            run: () => {
+              simState.pcTab = 'search';
+              syncVisualUI();
+              moveCursorTo('#m-tab-search', '切換至搜尋分頁');
+            }
+          },
+          {
+            text: '步驟 2：在搜尋框輸入歌手歌名「周杰倫」（或直接貼上 YouTube 影片/清單網址）。',
+            key: 'Enter',
+            run: () => {
+              simState.searchQuery = '周杰倫';
+              syncVisualUI();
+              moveCursorTo('#m-search-input', '輸入關鍵字：周杰倫');
+            }
+          },
+          {
+            text: '步驟 3：點擊快捷標籤「KTV」（或伴奏、去人聲、純音樂、歌詞版），會附加在關鍵字後面變成「周杰倫 KTV」並立即搜尋！',
+            run: () => {
+              moveCursorTo('#m-tag-ktv', '點擊 KTV 標籤', true, () => {
+                simState.activeTag = 'KTV';
+                simState.searchQuery = '周杰倫 KTV';
+                syncVisualUI();
+                showSimToast('已附加 KTV 標籤並搜尋');
+              });
+            }
+          },
+          {
+            text: '步驟 4：點擊歌曲旁的「+」加入待播清單，或點擊愛心收藏到「我的最愛」。',
+            run: () => {
+              simState.playlist.push({ title: '周杰倫 - 楓 (KTV字幕版)', playing: false });
+              showSimToast('已加入待播清單：周杰倫 - 楓');
+              moveCursorTo('#m-add-song-1', '加入待播清單');
+            }
+          },
+          {
+            text: '步驟 5：點擊「插播」把〈七里香〉排到下一首，或滑到底部點擊「載入更多」展開更多結果。',
+            run: () => {
+              simState.playlist.splice(1, 0, { title: '周杰倫 - 七里香 (伴奏版)', playing: false });
+              document.getElementById('m-next-song').textContent = '下一首：周杰倫 - 七里香 (伴奏版)';
+              showSimToast('已插播至下一首！');
+              moveCursorTo('#m-load-more', '可載入更多搜尋結果');
+            }
+          }
+        ],
+
+        // 劇本 2：待播管理、本機檔案與匯出入
+        [
+          {
+            text: '步驟 1：在「待播」分頁中，點擊上方資料夾圖示，可一次多選匯入電腦本機影片/音檔。',
+            run: () => {
+              simState.pcTab = 'playlist';
+              syncVisualUI();
+              moveCursorTo('#m-local-btn', '匯入本機影音檔');
+              showSimToast('已載入本機檔：支援升降 Key 與去人聲');
+            }
+          },
+          {
+            text: '步驟 2：對待播清單歌曲點擊「插播」頂到下一首，或點擊右側「×」移除單首歌曲。',
+            run: () => {
+              const item = simState.playlist.splice(2, 1)[0];
+              simState.playlist.splice(1, 0, item);
+              syncVisualUI();
+              moveCursorTo('#m-insert-1', '插播至下一首');
+              showSimToast('已調整播放順序');
+            }
+          },
+          {
+            text: '步驟 3：點擊「匯出清單」按鈕，將目前的派對歌單下載儲存成 JSON 檔案。',
+            run: () => {
+              moveCursorTo('#m-export-btn', '匯出 JSON 歌單');
+              showSimToast('已匯出 karaoke_playlist.json');
+            }
+          },
+          {
+            text: '步驟 4：點擊「匯入清單」可還原 JSON 歌單；點擊垃圾桶「清空」可一次清空全部待播曲目。',
+            run: () => {
+              moveCursorTo('#m-clear-pl-btn', '匯入與清空待播清單');
+              showSimToast('可匯入歌單或一鍵清空');
+            }
+          }
+        ],
+
+        // 劇本 3：我的最愛與最近播放記錄
+        [
+          {
+            text: '步驟 1：點擊右側「最愛」分頁，檢視所有已收藏的歌曲。',
+            run: () => {
+              simState.pcTab = 'fav';
+              syncVisualUI();
+              moveCursorTo('#m-tab-fav', '切換至我的最愛');
+            }
+          },
+          {
+            text: '步驟 2：點擊最愛歌曲旁的「點播」，立即將歌曲排入待播清單開唱。',
+            run: () => {
+              moveCursorTo('#m-fav-play-1', '從最愛一鍵點播');
+              showSimToast('已點播最愛歌曲：周杰倫 - 楓');
+            }
+          },
+          {
+            text: '步驟 3：切換到「記錄」分頁，查看最近播放過的歌曲歷史。',
+            run: () => {
+              simState.pcTab = 'hist';
+              syncVisualUI();
+              moveCursorTo('#m-tab-hist', '切換至播放記錄');
+            }
+          },
+          {
+            text: '步驟 4：點擊歷史曲目旁的「重播」，快速把唱過的歌再次加入點播！',
+            run: () => {
+              moveCursorTo('#m-hist-replay-1', '從記錄快速重播');
+              showSimToast('已重新點播：晴天 - 本機伴奏');
+            }
+          }
+        ],
+
+        // 劇本 4：導唱/歡唱、迴音與升降 Key
+        [
+          {
+            text: '步驟 1：播放本機影音檔時，中控列會顯示音訊特效！點擊「導唱 ↔ 歡唱」旋鈕消除原唱人聲。',
+            run: () => {
+              simState.vocalMode = 'singing';
+              syncVisualUI();
+              moveCursorTo('#m-vocal-knob-wrap', '切換為歡唱去人聲');
+              showSimToast('已切換：歡唱模式（消除人聲）');
+            }
+          },
+          {
+            text: '步驟 2：點擊「迴音」按鈕，開啟 KTV 包廂立體聲混響空間感。',
+            run: () => {
+              simState.echo = true;
+              syncVisualUI();
+              moveCursorTo('#m-echo-btn', '開啟包廂迴音');
+              showSimToast('KTV 空間迴音：已開啟');
+            }
+          },
+          {
+            text: '步驟 3：點擊「升 ♯ +」每次升 1 個半音（最高 +12），音階亮點同步向左移動。',
+            run: () => {
+              simState.pitch = 2;
+              syncVisualUI();
+              moveCursorTo('#m-key-up', '升調 ♯ +2');
+              showSimToast('目前音調：♯ 2（已自動記憶此曲）');
+            }
+          },
+          {
+            text: '步驟 4：點擊「- 降 ♭」降調（最低 -12），音階亮點同步向右移動。',
+            run: () => {
+              simState.pitch = -3;
+              syncVisualUI();
+              moveCursorTo('#m-key-down', '降調 ♭ 3');
+              showSimToast('目前音調：♭ 3');
+            }
+          },
+          {
+            text: '步驟 5：點擊「原調」按鈕，即可一鍵將升降 Key 歸零回原調。',
+            run: () => {
+              simState.pitch = 0;
+              syncVisualUI();
+              moveCursorTo('#m-key-reset', '一鍵恢復原調');
+              showSimToast('已恢復原調');
+            }
+          }
+        ],
+
+        // 劇本 5：頂部快捷與舞臺播放控制
+        [
+          {
+            text: '步驟 1：頂部快捷列可隨時點擊「播放/暫停」、「切歌」、「倒轉 10s」與「快轉 10s」。',
+            run: () => {
+              document.getElementById('m-video-time').textContent = '01:34 / 04:29 ｜ 狀態：快轉 +10s';
+              moveCursorTo('#m-top-fwd', '頂部快捷：+10s / -10s');
+              showSimToast('已快轉 10 秒');
+            }
+          },
+          {
+            text: '步驟 2：調整中控列「音量」滑桿，並點擊「播放模式」切換「全曲循環 ↔ 隨機播放」。',
+            run: () => {
+              document.getElementById('m-vol-val').textContent = '85%';
+              const volSlider = document.getElementById('m-vol-slider');
+              if (volSlider) volSlider.value = 85;
+              simState.playMode = '隨機播放';
+              syncVisualUI();
+              moveCursorTo('#m-mode-btn', '切換隨機播放');
+              showSimToast('音量 85% ｜ 模式：隨機播放');
+            }
+          },
+          {
+            text: '步驟 3：開啟「公播」模式，清單播完自動從最愛或記錄接續播放不冷場。',
+            run: () => {
+              simState.autoplay = true;
+              syncVisualUI();
+              moveCursorTo('#m-autoplay-btn', '開啟公播模式');
+              showSimToast('公播模式：已開啟');
+            }
+          },
+          {
+            text: '步驟 4：點擊頂部「霓虹模式」魔法棒啟動彩色光暈，再點擊「全螢幕」（保留右下角掃碼鈕）。',
+            run: () => {
+              simState.neon = true;
+              simState.fullscreen = true;
+              syncVisualUI();
+              moveCursorTo('#m-fs-btn', '霓虹與全螢幕模式');
+              showSimToast('霓虹派對 + 全螢幕模式');
+            }
+          }
+        ],
+
+        // 劇本 6：手機掃碼、分享邀請與房號連線
+        [
+          {
+            text: '步驟 1：點擊電腦端右下角「手機遠端點歌」懸浮球，展開連線視窗與 QR Code。',
+            run: () => {
+              simState.qrOpen = true;
+              syncVisualUI();
+              moveCursorTo('#m-mobile-fab', '開啟手機點歌視窗');
+            }
+          },
+          {
+            text: '步驟 2：點擊「複製房號」或點擊「更換房號」重新產生新的 6 碼房間代碼。',
+            run: () => {
+              moveCursorTo('#m-refresh-room', '複製或更換房號');
+              showSimToast('房號 KTV888 已就緒');
+            }
+          },
+          {
+            text: '步驟 3：點擊「複製」連結或「分享」邀請，一鍵傳送專屬點歌網址給現場朋友。',
+            run: () => {
+              moveCursorTo('#m-share-link', '分享邀請連結');
+              showSimToast('已開啟系統分享 / 複製連結');
+            }
+          },
+          {
+            text: '步驟 4：在右側手機端輸入房號「KTV888」並點擊「連線」，立即完成雙端即時同步！',
+            run: () => {
+              document.getElementById('mp-room-input').value = 'KTV888';
+              simState.phoneConnected = true;
+              syncVisualUI();
+              moveCursorTo('#mp-connect-btn', '手機端點擊連線');
+              showSimToast('手機遙控器已成功連線！');
+            }
+          }
+        ],
+
+        // 劇本 7：手機點歌、預覽、最愛與進度條
+        [
+          {
+            text: '步驟 1：在手機端切換至「點歌」分頁，輸入關鍵字或標籤搜尋，可先點「預覽」試聽確認版本。',
+            run: () => {
+              simState.phoneConnected = true;
+              simState.phoneTab = 'search';
+              simState.phonePreviewOpen = true;
+              document.getElementById('mp-search-input').value = '五月天';
+              syncVisualUI();
+              moveCursorTo('#mp-preview-btn', '手機端預覽試聽');
+              showSimToast('手機端預覽播放中');
+            }
+          },
+          {
+            text: '步驟 2：確認版本正確後點擊「點播」，歌曲立即傳送到電腦大螢幕待播清單！',
+            run: () => {
+              simState.phonePreviewOpen = false;
+              syncVisualUI();
+              moveCursorTo('#mp-req-btn', '送出點播到大螢幕');
+              showSimToast('手機點播成功：五月天 - 溫柔');
+            }
+          },
+          {
+            text: '步驟 3：切換至手機「最愛」分頁可點播個人收藏，或點右上角「清除暫存」清理手機紀錄。',
+            run: () => {
+              simState.phoneTab = 'fav';
+              syncVisualUI();
+              moveCursorTo('#mp-clear-cache-btn', '手機最愛與清除暫存');
+            }
+          },
+          {
+            text: '步驟 4：拖曳手機頂部的播放進度條，可即時同步調整電腦大螢幕目前的播放時間點！',
+            run: () => {
+              document.getElementById('mp-progress-fill').style.width = '72%';
+              moveCursorTo('#mp-progress-bar', '同步拖曳播放進度');
+              showSimToast('已同步播放進度至 72%');
+            }
+          }
+        ],
+
+        // 劇本 8：手機管理員遙控與互動彈幕
+        [
+          {
+            text: '步驟 1：手機切換到「待播」分頁，點擊「解鎖」輸入密碼開啟完整管理員遙控面板。',
+            run: () => {
+              simState.phoneConnected = true;
+              simState.phoneTab = 'admin';
+              simState.phoneAdminUnlocked = true;
+              syncVisualUI();
+              moveCursorTo('#mp-admin-lock-btn', '解鎖管理員面板');
+              showSimToast('手機端管理員已解鎖');
+            }
+          },
+          {
+            text: '步驟 2：管理員可遠端控制 QRcode 彈窗、播放/暫停、切歌、-10s/+10s、全螢幕與遠端音量。',
+            run: () => {
+              moveCursorTo('#mp-btn-skip', '遠端切歌與播放控制');
+              showSimToast('遠端控制指令已送出');
+            }
+          },
+          {
+            text: '步驟 3：也能遠端切換「導唱/歡唱/迴音」、調整「升/降KEY/原調」與「霓虹/循環/公播」。',
+            run: () => {
+              simState.neon = true;
+              syncVisualUI();
+              moveCursorTo('#mp-btn-kup', '遠端音訊與舞臺控制');
+              showSimToast('已同步音訊與霓虹舞臺狀態');
+            }
+          },
+          {
+            text: '步驟 4：點擊快捷彈幕（太神啦/讚爆/愛心/安可）或輸入最多 30 字文字，即時飛越大螢幕！',
+            run: () => {
+              document.getElementById('mp-dm-input').value = '唱得太好聽了安可！';
+              moveCursorTo('#mp-dm-send', '發送大螢幕互動彈幕');
+              spawnMockDanmaku('太神啦！', '#ffd54f', 'fas fa-bolt');
+              spawnMockDanmaku('唱得太好聽了安可！', '#ff4081', 'fas fa-heart');
+            }
+          }
+        ],
+
+        // 劇本 9：系統設定密碼與暫存管理
+        [
+          {
+            text: '步驟 1：點擊電腦端右上角「鑰匙」圖示，開啟系統設定視窗。',
+            run: () => {
+              simState.settingsOpen = true;
+              syncVisualUI();
+              moveCursorTo('#m-settings-btn', '開啟系統設定');
+            }
+          },
+          {
+            text: '步驟 2：在管理員密碼欄輸入密碼並點擊「儲存」，公開場合可防止他人誤觸切歌。',
+            run: () => {
+              document.getElementById('m-admin-pass-input').value = '1234';
+              moveCursorTo('#m-save-pass-btn', '儲存管理員密碼');
+              showSimToast('管理員密碼已儲存');
+            }
+          },
+          {
+            text: '步驟 3：可依需求開關「網頁自動暫存」，開啟時會自動保留待播清單、最愛與 Key 值記憶。',
+            run: () => {
+              simState.cacheEnabled = true;
+              syncVisualUI();
+              moveCursorTo('#m-cache-toggle-row', '確認自動暫存已開啟');
+            }
+          },
+          {
+            text: '步驟 4：若在公用電腦使用完畢，點擊「一鍵清除全部網頁暫存」即可徹底重置資料。',
+            run: () => {
+              moveCursorTo('#m-clear-cache-btn', '一鍵清除全部暫存');
+              showSimToast('已清除所有網頁暫存資料');
+            }
+          }
+        ],
+
+        // 劇本 10：鍵盤快捷鍵操作
+        [
+          {
+            text: '步驟 1：按下鍵盤 Space（空白鍵），可快速切換大螢幕「播放 / 暫停」（搜尋打字時自動停用）。',
+            key: 'Space',
+            run: () => {
+              simState.paused = true;
+              document.getElementById('m-video-time').textContent = '01:24 / 04:29 ｜ 狀態：已暫停';
+              moveCursorTo('#m-top-play', 'Space：播放/暫停');
+            }
+          },
+          {
+            text: '步驟 2：按下鍵盤方向鍵 → 或 ←，可快速「快轉 5 秒」或「倒轉 5 秒」。',
+            key: 'ArrowRight (→)',
+            run: () => {
+              document.getElementById('m-video-time').textContent = '01:29 / 04:29 ｜ 狀態：快轉 +5s';
+              moveCursorTo('#m-top-fwd', '方向鍵：±5 秒');
+            }
+          },
+          {
+            text: '步驟 3：按下組合鍵 Ctrl + N，立即「切歌」播放待播清單的下一首！',
+            key: 'Ctrl + N',
+            run: () => {
+              document.getElementById('m-now-playing').innerHTML = '<i class="fas fa-music"></i> 正在播放：告白氣球 (KTV版)';
+              moveCursorTo('#m-top-skip', 'Ctrl + N：切歌');
+              showSimToast('已切歌至下一首！');
+            }
+          }
+        ]
+      ];
+
+      let currentScenarioIdx = 0;
+      let currentStepIdx = 0;
+      let isPlaying = true;
+      let speedMultiplier = 1;
+      const speeds = [1, 1.5, 0.75];
+      let speedIdx = 0;
+      let stepTimer = null;
+
+      function renderDots() {
+        const steps = scenarios[currentScenarioIdx];
+        dotsContainer.innerHTML = steps.map((_, idx) => {
+          let cls = 'sim-dot';
+          if (idx < currentStepIdx) cls += ' done';
+          if (idx === currentStepIdx) cls += ' current';
+          return `<div class="${cls}" data-step="${idx}" title="跳至第 ${idx + 1} 步"></div>`;
+        }).join('');
+
+        dotsContainer.querySelectorAll('.sim-dot').forEach(dot => {
+          dot.addEventListener('click', () => {
+            const targetStep = Number(dot.dataset.step);
+            jumpToStep(targetStep);
+          });
+        });
+      }
+
+      function executeStep(idx) {
+        const steps = scenarios[currentScenarioIdx];
+        if (idx >= steps.length) {
+          // 劇本播完後短暫停頓自動重播本劇本
+          resetSimState();
+          currentStepIdx = 0;
+          executeStep(0);
+          return;
+        }
+        currentStepIdx = idx;
+        const step = steps[idx];
+        stepBadge.textContent = `步驟 ${idx + 1} / ${steps.length}`;
+        narrationText.textContent = step.text;
+
+        if (step.key) {
+          keyText.textContent = step.key;
+          keyBadge.classList.add('show');
+        } else {
+          keyBadge.classList.remove('show');
+        }
+
+        step.run();
+        renderDots();
+      }
+
+      function scheduleNext() {
+        clearTimeout(stepTimer);
+        if (!isPlaying) return;
+        const delay = Math.round(3200 / speedMultiplier);
+        stepTimer = setTimeout(() => {
+          executeStep(currentStepIdx + 1);
+          scheduleNext();
+        }, delay);
+      }
+
+      function jumpToStep(targetIdx) {
+        resetSimState();
+        for (let i = 0; i <= targetIdx; i++) {
+          isFastForwarding = i < targetIdx;
+          executeStep(i);
+        }
+        isFastForwarding = false;
+        scheduleNext();
+      }
+
+      function switchScenario(idx) {
+        currentScenarioIdx = idx;
+        document.querySelectorAll('.scenario-btn').forEach((btn, i) => {
+          btn.classList.toggle('active', i === idx);
+        });
+        resetSimState();
+        executeStep(0);
+        scheduleNext();
+      }
+
+      // 綁定劇本按鈕與控制列
+      document.querySelectorAll('.scenario-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          switchScenario(Number(btn.dataset.scenario));
+        });
+      });
+
+      playBtn.addEventListener('click', () => {
+        isPlaying = !isPlaying;
+        playBtn.innerHTML = isPlaying
+          ? '<i class="fas fa-pause"></i> 暫停'
+          : '<i class="fas fa-play"></i> 繼續';
+        playBtn.classList.toggle('active-play', isPlaying);
+        if (isPlaying) scheduleNext();
+        else clearTimeout(stepTimer);
+      });
+
+      prevBtn.addEventListener('click', () => {
+        const target = Math.max(0, currentStepIdx - 1);
+        jumpToStep(target);
+      });
+
+      nextBtn.addEventListener('click', () => {
+        const steps = scenarios[currentScenarioIdx];
+        const target = (currentStepIdx + 1) % steps.length;
+        jumpToStep(target);
+      });
+
+      replayBtn.addEventListener('click', () => {
+        switchScenario(currentScenarioIdx);
+      });
+
+      speedBtn.addEventListener('click', () => {
+        speedIdx = (speedIdx + 1) % speeds.length;
+        speedMultiplier = speeds[speedIdx];
+        speedBtn.innerHTML = `<i class="fas fa-tachometer-alt"></i> ${speedMultiplier}x`;
+        scheduleNext();
+      });
+
+      // 視窗尺寸變化時重新校正游標位置
+      window.addEventListener('resize', () => {
+        if (highlightedEl) {
+          moveCursorTo(highlightedEl, cursorTooltip.textContent, false);
+        }
+      });
+
+      // 啟動預設劇本 1
+      switchScenario(0);
+    })();
+  </script>
+</body>
+
+</html>
