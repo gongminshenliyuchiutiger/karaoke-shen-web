@@ -409,6 +409,9 @@ function stopAllPlayers() {
     if (ytPlayer && typeof ytPlayer.stopVideo === 'function') {
         try { ytPlayer.stopVideo(); } catch (e) {}
     }
+    if (playlist.length === 0 && typeof showIntroStage === 'function') {
+        showIntroStage(false);
+    }
 }
 
 function togglePlayPauseAll() {
@@ -1814,6 +1817,7 @@ function removeFromPlaylist(index) {
 
 async function playSong(index) {
     if (index < 0 || index >= playlist.length) return;
+    if (typeof hideIntroStage === 'function') hideIntroStage();
 
     const thisRequestId = ++playRequestId;
     currentIndex = index;
@@ -2449,4 +2453,251 @@ if (localFileBtn && localFileInput) {
         localFileInput.value = '';
         switchTab('playlist-tab');
     });
+}
+
+// --- 10 秒進場爆破性炫爛舞台動畫引擎 ---
+const introStageEl = document.getElementById('intro-stage');
+const introCanvas = document.getElementById('intro-fireworks-canvas');
+const replayIntroBtn = document.getElementById('replay-intro-btn');
+const manualHeaderBtn = document.getElementById('manual-btn');
+
+let introAnimId = null;
+let introTimers = [];
+let introParticles = [];
+let introShockwaves = [];
+let introActive = false;
+
+function clearIntroTimers() {
+    introTimers.forEach(t => clearTimeout(t));
+    introTimers = [];
+}
+
+function hideIntroStage() {
+    if (!introStageEl) return;
+    introActive = false;
+    clearIntroTimers();
+    if (introAnimId) {
+        cancelAnimationFrame(introAnimId);
+        introAnimId = null;
+    }
+    introStageEl.classList.add('hidden');
+    if (manualHeaderBtn) manualHeaderBtn.classList.remove('guide-highlight');
+}
+
+function showIntroStage(playFullShow = true) {
+    if (!introStageEl || !introCanvas) return;
+
+    clearIntroTimers();
+    introActive = true;
+    introStageEl.classList.remove('hidden', 'phase-boom', 'phase-title', 'phase-mascot', 'phase-guide', 'phase-idle', 'shake-hit');
+
+    const ctx = introCanvas.getContext('2d');
+    const palette = ['#bb86fc', '#03dac6', '#ff4081', '#ffd54f', '#4ea3ff', '#ffffff'];
+    const musicGlyphs = ['♪', '♫', '★', '✦'];
+
+    const resizeCanvas = () => {
+        const rect = introStageEl.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        introCanvas.width = Math.max(1, Math.floor(rect.width * dpr));
+        introCanvas.height = Math.max(1, Math.floor(rect.height * dpr));
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    };
+    resizeCanvas();
+
+    const getSize = () => ({
+        w: introStageEl.clientWidth || 800,
+        h: introStageEl.clientHeight || 450,
+    });
+
+    const spawnBurst = (cx, cy, count = 80, speedMax = 9, withGlyphs = false) => {
+        for (let i = 0; i < count; i++) {
+            const angle = Math.random() * Math.PI * 2;
+            const speed = 1.5 + Math.random() * speedMax;
+            introParticles.push({
+                x: cx,
+                y: cy,
+                vx: Math.cos(angle) * speed,
+                vy: Math.sin(angle) * speed,
+                size: 1.8 + Math.random() * 3.8,
+                color: palette[Math.floor(Math.random() * palette.length)],
+                alpha: 1,
+                decay: 0.011 + Math.random() * 0.015,
+                gravity: 0.06,
+                glyph: withGlyphs && Math.random() < 0.22 ? musicGlyphs[Math.floor(Math.random() * musicGlyphs.length)] : null,
+            });
+        }
+    };
+
+    const spawnImplosion = (count = 110) => {
+        const { w, h } = getSize();
+        const cx = w / 2;
+        const cy = h / 2;
+        for (let i = 0; i < count; i++) {
+            const angle = Math.random() * Math.PI * 2;
+            const dist = Math.max(w, h) * (0.45 + Math.random() * 0.25);
+            const sx = cx + Math.cos(angle) * dist;
+            const sy = cy + Math.sin(angle) * dist;
+            const speed = dist / 46;
+            introParticles.push({
+                x: sx,
+                y: sy,
+                vx: -Math.cos(angle) * speed,
+                vy: -Math.sin(angle) * speed,
+                size: 2 + Math.random() * 3,
+                color: palette[Math.floor(Math.random() * palette.length)],
+                alpha: 0.95,
+                decay: 0.018,
+                gravity: 0,
+                glyph: null,
+            });
+        }
+    };
+
+    const spawnShockwave = (cx, cy, maxR, color) => {
+        introShockwaves.push({ x: cx, y: cy, r: 8, maxR, color, alpha: 0.95 });
+    };
+
+    introParticles = [];
+    introShockwaves = [];
+
+    if (playFullShow) {
+        if (manualHeaderBtn) manualHeaderBtn.classList.remove('guide-highlight');
+        spawnImplosion(120);
+
+        // 1.1s: 核心大爆破 + 衝擊波 + 畫面微震
+        introTimers.push(setTimeout(() => {
+            if (!introActive) return;
+            const { w, h } = getSize();
+            introStageEl.classList.add('phase-boom', 'shake-hit');
+            spawnShockwave(w / 2, h / 2, Math.max(w, h) * 0.65, '#03dac6');
+            spawnShockwave(w / 2, h / 2, Math.max(w, h) * 0.5, '#ff4081');
+            spawnBurst(w / 2, h / 2, 180, 12, true);
+        }, 1100));
+
+        // 1.5s: 主標題 & 副標題霸氣登場 + 雙側煙火
+        introTimers.push(setTimeout(() => {
+            if (!introActive) return;
+            const { w, h } = getSize();
+            introStageEl.classList.add('phase-title');
+            spawnBurst(w * 0.2, h * 0.3, 65, 7, false);
+            spawnBurst(w * 0.8, h * 0.3, 65, 7, false);
+        }, 1500));
+
+        // 3.9s: 吉祥物 + FB 粉絲專頁登場 + 音符星塵噴發
+        introTimers.push(setTimeout(() => {
+            if (!introActive) return;
+            const { w, h } = getSize();
+            introStageEl.classList.add('phase-mascot');
+            spawnShockwave(w * 0.38, h * 0.62, Math.min(w, h) * 0.45, '#ffd54f');
+            spawnBurst(w * 0.38, h * 0.62, 95, 8, true);
+            spawnBurst(w * 0.68, h * 0.58, 70, 7, false);
+        }, 3900));
+
+        // 6.4s: 指引右上方「使用說明書」+ 頂部按鈕同步發光 + 流光爆破
+        introTimers.push(setTimeout(() => {
+            if (!introActive) return;
+            const { w, h } = getSize();
+            introStageEl.classList.add('phase-guide');
+            if (manualHeaderBtn) manualHeaderBtn.classList.add('guide-highlight');
+            spawnBurst(w * 0.86, h * 0.14, 80, 7.5, true);
+            spawnShockwave(w * 0.86, h * 0.14, 180, '#03dac6');
+        }, 6400));
+
+        // 8.2s: 高潮雙連發煙火
+        introTimers.push(setTimeout(() => {
+            if (!introActive) return;
+            const { w, h } = getSize();
+            spawnBurst(w * 0.25, h * 0.22, 65, 8, true);
+            spawnBurst(w * 0.75, h * 0.24, 65, 8, true);
+        }, 8200));
+
+        // 10.0s: 轉入高質感待機舞台
+        introTimers.push(setTimeout(() => {
+            if (!introActive) return;
+            introStageEl.classList.add('phase-idle');
+            introStageEl.classList.remove('shake-hit');
+            if (manualHeaderBtn) manualHeaderBtn.classList.remove('guide-highlight');
+        }, 10000));
+    } else {
+        introStageEl.classList.add('phase-boom', 'phase-title', 'phase-mascot', 'phase-guide', 'phase-idle');
+    }
+
+    if (introAnimId) cancelAnimationFrame(introAnimId);
+    let lastAmbientAt = 0;
+
+    const tick = (now) => {
+        if (!introActive) return;
+        const { w, h } = getSize();
+        if (introCanvas.width === 0) resizeCanvas();
+
+        ctx.fillStyle = 'rgba(6, 4, 14, 0.22)';
+        ctx.fillRect(0, 0, w, h);
+
+        // 待機期間偶爾自動施放柔和星塵煙火
+        if (now - lastAmbientAt > 2400 && introStageEl.classList.contains('phase-idle')) {
+            lastAmbientAt = now;
+            spawnBurst(w * (0.15 + Math.random() * 0.7), h * (0.15 + Math.random() * 0.45), 32, 4.8, true);
+        }
+
+        // 更新衝擊波
+        for (let i = introShockwaves.length - 1; i >= 0; i--) {
+            const sw = introShockwaves[i];
+            sw.r += (sw.maxR - sw.r) * 0.11 + 3;
+            sw.alpha *= 0.93;
+            ctx.save();
+            ctx.beginPath();
+            ctx.arc(sw.x, sw.y, sw.r, 0, Math.PI * 2);
+            ctx.strokeStyle = sw.color;
+            ctx.globalAlpha = Math.max(0, sw.alpha);
+            ctx.lineWidth = 3.5;
+            ctx.shadowBlur = 18;
+            ctx.shadowColor = sw.color;
+            ctx.stroke();
+            ctx.restore();
+            if (sw.alpha < 0.03 || sw.r >= sw.maxR) introShockwaves.splice(i, 1);
+        }
+
+        // 更新粒子
+        for (let i = introParticles.length - 1; i >= 0; i--) {
+            const p = introParticles[i];
+            p.x += p.vx;
+            p.y += p.vy;
+            p.vy += p.gravity;
+            p.vx *= 0.985;
+            p.alpha -= p.decay;
+            if (p.alpha <= 0.02) {
+                introParticles.splice(i, 1);
+                continue;
+            }
+            ctx.save();
+            ctx.globalAlpha = p.alpha;
+            ctx.fillStyle = p.color;
+            ctx.shadowBlur = 12;
+            ctx.shadowColor = p.color;
+            if (p.glyph) {
+                ctx.font = `bold ${Math.round(p.size * 4)}px sans-serif`;
+                ctx.fillText(p.glyph, p.x, p.y);
+            } else {
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                ctx.fill();
+            }
+            ctx.restore();
+        }
+
+        introAnimId = requestAnimationFrame(tick);
+    };
+
+    introAnimId = requestAnimationFrame(tick);
+}
+
+if (replayIntroBtn) {
+    replayIntroBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        showIntroStage(true);
+    });
+}
+
+if (currentIndex === -1) {
+    showIntroStage(true);
 }

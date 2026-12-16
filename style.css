@@ -1938,3 +1938,386 @@ body.is-fullscreen-mode #next-song-prompt {
         gap: 8px;
     }
 }
+
+/* --- 10 秒進場爆破性炫爛舞台 (Intro Stage) --- */
+.intro-stage {
+    position: absolute;
+    inset: 0;
+    z-index: 12;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: radial-gradient(circle at 50% 45%, #1c0b33 0%, #0a0614 55%, #030308 100%);
+    opacity: 1;
+    transition: opacity 0.55s ease, transform 0.55s ease;
+    pointer-events: auto;
+}
+
+.intro-stage.hidden {
+    opacity: 0;
+    pointer-events: none;
+    transform: scale(1.04);
+}
+
+#intro-fireworks-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+    pointer-events: none;
+}
+
+.intro-aurora-bg {
+    position: absolute;
+    inset: -30%;
+    z-index: 0;
+    background:
+        conic-gradient(from 0deg at 50% 50%,
+            rgba(187, 134, 252, 0.25),
+            rgba(3, 218, 198, 0.22),
+            rgba(255, 64, 129, 0.24),
+            rgba(255, 213, 79, 0.18),
+            rgba(187, 134, 252, 0.25));
+    filter: blur(55px);
+    opacity: 0;
+    animation: introAuroraSpin 12s linear infinite;
+    transition: opacity 1s ease;
+    pointer-events: none;
+}
+
+.intro-stage.phase-boom .intro-aurora-bg,
+.intro-stage.phase-idle .intro-aurora-bg {
+    opacity: 0.9;
+}
+
+.intro-laser-beams {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    background:
+        repeating-linear-gradient(
+            115deg,
+            transparent 0px,
+            transparent 48px,
+            rgba(187, 134, 252, 0.06) 50px,
+            transparent 52px
+        ),
+        repeating-linear-gradient(
+            -115deg,
+            transparent 0px,
+            transparent 64px,
+            rgba(3, 218, 198, 0.05) 66px,
+            transparent 68px
+        );
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.8s ease;
+}
+
+.intro-stage.phase-boom .intro-laser-beams,
+.intro-stage.phase-idle .intro-laser-beams {
+    opacity: 1;
+}
+
+.intro-stage.shake-hit {
+    animation: introScreenShake 0.48s cubic-bezier(0.36, 0.07, 0.19, 0.97);
+}
+
+.intro-content {
+    position: relative;
+    z-index: 4;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 18px 24px;
+    max-width: 92%;
+    gap: 10px;
+}
+
+.intro-badge-top {
+    font-family: 'Orbitron', sans-serif;
+    font-size: clamp(0.62rem, 1.1vw, 0.82rem);
+    letter-spacing: 0.38em;
+    color: #03dac6;
+    text-shadow: 0 0 12px rgba(3, 218, 198, 0.9);
+    opacity: 0;
+    transform: translateY(-16px) scale(0.8);
+    transition: all 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.intro-stage.phase-title .intro-badge-top,
+.intro-stage.phase-idle .intro-badge-top {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+}
+
+.intro-main-title {
+    margin: 0;
+    font-family: 'Noto Serif TC', 'Orbitron', 'Microsoft JhengHei', serif;
+    font-weight: 900;
+    font-size: clamp(1.75rem, 4.4vw, 3.6rem);
+    letter-spacing: 0.08em;
+    line-height: 1.15;
+    background: linear-gradient(
+        110deg,
+        #ffffff 0%,
+        #ffd54f 18%,
+        #ff4081 36%,
+        #bb86fc 55%,
+        #03dac6 74%,
+        #ffffff 92%
+    );
+    background-size: 240% auto;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    filter: drop-shadow(0 0 18px rgba(187, 134, 252, 0.85))
+            drop-shadow(0 0 38px rgba(255, 64, 129, 0.55));
+    opacity: 0;
+    transform: scale(2.1) rotateX(22deg);
+    transition: opacity 0.65s ease, transform 0.85s cubic-bezier(0.16, 1, 0.3, 1);
+    animation: introTitleShine 3.6s linear infinite;
+}
+
+.intro-stage.phase-title .intro-main-title,
+.intro-stage.phase-idle .intro-main-title {
+    opacity: 1;
+    transform: scale(1) rotateX(0deg);
+}
+
+.intro-sub-title {
+    margin: 2px 0 8px;
+    font-family: 'Noto Serif TC', 'Microsoft JhengHei', sans-serif;
+    font-weight: 900;
+    font-size: clamp(0.95rem, 1.9vw, 1.48rem);
+    letter-spacing: 0.16em;
+    color: #fff;
+    text-shadow:
+        0 0 10px rgba(3, 218, 198, 0.95),
+        0 0 24px rgba(187, 134, 252, 0.9),
+        0 2px 8px rgba(0, 0, 0, 0.85);
+    opacity: 0;
+    transform: translateY(18px) scale(0.92);
+    transition: all 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.25s;
+}
+
+.intro-stage.phase-title .intro-sub-title,
+.intro-stage.phase-idle .intro-sub-title {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+}
+
+.intro-center-showcase {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(12px, 2vw, 20px);
+    margin-top: 6px;
+}
+
+.intro-mascot-wrap {
+    position: relative;
+    width: clamp(128px, 18vw, 190px);
+    height: clamp(128px, 18vw, 190px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    transform: scale(0.2) rotate(-18deg);
+    transition: all 0.85s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.intro-stage.phase-mascot .intro-mascot-wrap,
+.intro-stage.phase-idle .intro-mascot-wrap {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+}
+
+.intro-mascot-halo {
+    position: absolute;
+    inset: -12px;
+    border-radius: 50%;
+    background: conic-gradient(from 0deg, #03dac6, #bb86fc, #ff4081, #ffd54f, #03dac6);
+    filter: blur(12px);
+    opacity: 0.78;
+    animation: introHaloRotate 4s linear infinite;
+}
+
+.intro-mascot-img {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    filter: drop-shadow(0 0 14px rgba(255, 255, 255, 0.65));
+    animation: introMascotFloat 2.8s ease-in-out infinite;
+}
+
+.intro-brand-links {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+}
+
+.intro-fb-pill,
+.intro-manual-guide {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 18px;
+    border-radius: 999px;
+    text-decoration: none;
+    font-weight: 700;
+    font-size: clamp(0.82rem, 1.25vw, 1rem);
+    backdrop-filter: blur(10px);
+    opacity: 0;
+    transform: translateX(28px);
+    transition: all 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.intro-fb-pill {
+    background: linear-gradient(135deg, rgba(24, 119, 242, 0.38), rgba(187, 134, 252, 0.28));
+    border: 1px solid rgba(92, 174, 255, 0.7);
+    color: #fff;
+    box-shadow: 0 0 20px rgba(24, 119, 242, 0.45);
+}
+
+.intro-fb-pill i {
+    font-size: 1.25em;
+    color: #4ea3ff;
+    filter: drop-shadow(0 0 8px rgba(78, 163, 255, 0.9));
+}
+
+.intro-fb-pill:hover {
+    transform: translateY(-2px) scale(1.04) !important;
+    box-shadow: 0 0 28px rgba(24, 119, 242, 0.8);
+}
+
+.intro-stage.phase-mascot .intro-fb-pill,
+.intro-stage.phase-idle .intro-fb-pill {
+    opacity: 1;
+    transform: translateX(0);
+}
+
+.intro-manual-guide {
+    background: linear-gradient(135deg, rgba(3, 218, 198, 0.28), rgba(255, 213, 79, 0.24));
+    border: 1px solid rgba(3, 218, 198, 0.75);
+    color: #fff;
+    box-shadow: 0 0 22px rgba(3, 218, 198, 0.4);
+    transition-delay: 0.15s;
+}
+
+.intro-manual-guide:hover {
+    transform: translateY(-2px) scale(1.04) !important;
+    box-shadow: 0 0 30px rgba(3, 218, 198, 0.85);
+}
+
+.intro-manual-guide .fa-book-open {
+    color: #ffd54f;
+}
+
+.intro-guide-arrow {
+    color: #03dac6;
+    transform: rotate(45deg);
+    animation: introArrowBounce 1s ease-in-out infinite;
+}
+
+.intro-stage.phase-guide .intro-manual-guide,
+.intro-stage.phase-idle .intro-manual-guide {
+    opacity: 1;
+    transform: translateX(0);
+}
+
+.intro-replay-btn {
+    position: absolute;
+    right: 12px;
+    bottom: 12px;
+    z-index: 6;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: rgba(18, 18, 28, 0.72);
+    border: 1px solid rgba(187, 134, 252, 0.45);
+    color: #e0d4fc;
+    font-size: 0.78rem;
+    cursor: pointer;
+    backdrop-filter: blur(8px);
+    transition: all 0.25s ease;
+    opacity: 0.8;
+}
+
+.intro-replay-btn:hover {
+    opacity: 1;
+    background: rgba(187, 134, 252, 0.35);
+    border-color: #03dac6;
+    color: #fff;
+    box-shadow: 0 0 14px rgba(3, 218, 198, 0.55);
+}
+
+/* 右上方使用說明書按鈕同步指引脈衝 */
+#manual-btn.guide-highlight {
+    position: relative;
+    background: linear-gradient(135deg, rgba(3, 218, 198, 0.35), rgba(187, 134, 252, 0.45)) !important;
+    color: #ffd54f !important;
+    box-shadow: 0 0 0 2px #03dac6, 0 0 22px rgba(3, 218, 198, 0.95), 0 0 38px rgba(187, 134, 252, 0.85) !important;
+    animation: manualBtnPulse 1.1s ease-in-out infinite;
+}
+
+@keyframes introTitleShine {
+    0% { background-position: 0% center; }
+    100% { background-position: 240% center; }
+}
+
+@keyframes introAuroraSpin {
+    0% { transform: rotate(0deg) scale(1); }
+    50% { transform: rotate(180deg) scale(1.12); }
+    100% { transform: rotate(360deg) scale(1); }
+}
+
+@keyframes introHaloRotate {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+@keyframes introMascotFloat {
+    0%, 100% { transform: translateY(0) rotate(-2deg); }
+    50% { transform: translateY(-7px) rotate(2deg); }
+}
+
+@keyframes introArrowBounce {
+    0%, 100% { transform: rotate(45deg) translate(0, 0); }
+    50% { transform: rotate(45deg) translate(3px, -5px); }
+}
+
+@keyframes introScreenShake {
+    0%, 100% { transform: translate(0, 0); }
+    15% { transform: translate(-7px, 5px) scale(1.015); }
+    30% { transform: translate(7px, -5px) scale(1.01); }
+    45% { transform: translate(-5px, -4px); }
+    60% { transform: translate(5px, 4px); }
+    75% { transform: translate(-3px, 2px); }
+}
+
+@keyframes manualBtnPulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.18); }
+}
+
+@media (max-width: 640px) {
+    .intro-brand-links {
+        align-items: center;
+    }
+    .intro-fb-pill,
+    .intro-manual-guide {
+        padding: 7px 12px;
+        font-size: 0.76rem;
+    }
+}
