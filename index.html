@@ -5,7 +5,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>卡拉OK神歡唱系統</title>
-  <link rel="stylesheet" href="style.css?v=20261216_9">
+  <link rel="stylesheet" href="style.css?v=20261216_10">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
   <script src="youtube_client.js?v=20261216_2"></script>
@@ -23,6 +23,20 @@
           <i class="fas fa-bullhorn"></i> <span id="next-song-text">下一首：尚未預約</span>
         </div>
         <div class="top-admin-actions" id="top-admin-actions">
+          <div class="top-audio-fx-actions" id="top-audio-fx-actions" style="display: none;">
+            <button type="button" class="top-ctrl-btn" id="top-vocal-btn" title="切換導唱 / 歡唱">
+              <i class="fas fa-microphone"></i><span>導唱</span>
+            </button>
+            <button type="button" class="top-ctrl-btn" id="top-key-up-btn" title="升 KEY ♯">
+              ♯+
+            </button>
+            <button type="button" class="top-ctrl-btn" id="top-key-reset-btn" title="點擊恢復原調">
+              原調
+            </button>
+            <button type="button" class="top-ctrl-btn" id="top-key-down-btn" title="降 KEY ♭">
+              ♭-
+            </button>
+          </div>
           <button type="button" class="top-ctrl-btn" id="top-play-pause-btn" title="播放 / 暫停">
             <i class="fas fa-play"></i><i class="fas fa-pause"></i>
           </button>
@@ -306,7 +320,7 @@
     <img src="image/LiyuChillGuy.svg" alt="Mascot">
   </div>
 
-  <script src="script.js?v=20261216_11"></script>
+  <script src="script.js?v=20261216_12"></script>
 </body>
 
 </html>

@@ -344,6 +344,10 @@ function updateAudioFxVisibility(visible) {
     if (group) {
         group.style.display = visible ? 'flex' : 'none';
     }
+    const topGroup = document.getElementById('top-audio-fx-actions');
+    if (topGroup) {
+        topGroup.style.display = visible ? 'inline-flex' : 'none';
+    }
 }
 
 function startIframeFallback(videoId) {
@@ -1527,6 +1531,20 @@ function applyPitchShift() {
         keyDisplay.style.textShadow = '0 0 10px rgba(187, 134, 252, 0.8)';
     }
 
+    const topKeyResetBtn = document.getElementById('top-key-reset-btn');
+    if (topKeyResetBtn) {
+        if (currentPitchShift === 0) {
+            topKeyResetBtn.innerText = '原調';
+            topKeyResetBtn.classList.remove('active-feature');
+        } else if (currentPitchShift > 0) {
+            topKeyResetBtn.innerText = `♯${currentPitchShift}`;
+            topKeyResetBtn.classList.add('active-feature');
+        } else {
+            topKeyResetBtn.innerText = `♭${Math.abs(currentPitchShift)}`;
+            topKeyResetBtn.classList.add('active-feature');
+        }
+    }
+
     // Update visual scale (assuming 11 dots, index 5 is center)
     const dots = document.querySelectorAll('.scale-dot');
     dots.forEach((dot, idx) => {
@@ -1993,6 +2011,12 @@ const updateModeUI = (isSinging) => {
         labelSinging.classList.remove('active');
         labelGuide.classList.add('active');
     }
+    const topVocalBtn = document.getElementById('top-vocal-btn');
+    if (topVocalBtn) {
+        topVocalBtn.classList.toggle('active-feature', isSinging);
+        const span = topVocalBtn.querySelector('span');
+        if (span) span.innerText = isSinging ? '歡唱' : '導唱';
+    }
 };
 
 karaokeKnob.addEventListener('click', () => {
@@ -2332,6 +2356,18 @@ if (topModeBtn) topModeBtn.addEventListener('click', togglePlaybackMode);
 
 const topAutoplayBtn = document.getElementById('top-autoplay-btn');
 if (topAutoplayBtn) topAutoplayBtn.addEventListener('click', toggleAutoplayIdle);
+
+const topVocalBtn = document.getElementById('top-vocal-btn');
+if (topVocalBtn && karaokeKnob) topVocalBtn.addEventListener('click', () => karaokeKnob.click());
+
+const topKeyUpBtn = document.getElementById('top-key-up-btn');
+if (topKeyUpBtn) topKeyUpBtn.addEventListener('click', () => updatePitchShift(1));
+
+const topKeyDownBtn = document.getElementById('top-key-down-btn');
+if (topKeyDownBtn) topKeyDownBtn.addEventListener('click', () => updatePitchShift(-1));
+
+const topKeyResetBtn = document.getElementById('top-key-reset-btn');
+if (topKeyResetBtn && keyResetBtn) topKeyResetBtn.addEventListener('click', () => keyResetBtn.click());
 
 syncTopModeIcon();
 
