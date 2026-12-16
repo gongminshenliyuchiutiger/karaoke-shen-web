@@ -2312,12 +2312,45 @@ body.is-fullscreen-mode #next-song-prompt {
 }
 
 @media (max-width: 640px) {
+    .intro-content {
+        padding: 8px 12px;
+        gap: 4px;
+        max-width: 98%;
+    }
+    .intro-badge-top {
+        display: none;
+    }
+    .intro-main-title {
+        font-size: clamp(1.15rem, 5vw, 1.55rem);
+        letter-spacing: 0.05em;
+        line-height: 1.15;
+    }
+    .intro-sub-title {
+        font-size: clamp(0.72rem, 3vw, 0.9rem);
+        letter-spacing: 0.08em;
+        margin: 0 0 2px;
+    }
+    .intro-center-showcase {
+        gap: 6px;
+        margin-top: 2px;
+    }
+    .intro-mascot-wrap {
+        width: clamp(64px, 16vw, 86px);
+        height: clamp(64px, 16vw, 86px);
+    }
     .intro-brand-links {
         align-items: center;
     }
     .intro-fb-pill,
     .intro-manual-guide {
-        padding: 7px 12px;
-        font-size: 0.76rem;
+        padding: 4px 10px;
+        font-size: 0.68rem;
+        gap: 6px;
+    }
+    .intro-replay-btn {
+        right: 6px;
+        bottom: 6px;
+        padding: 4px 8px;
+        font-size: 0.65rem;
     }
 }
