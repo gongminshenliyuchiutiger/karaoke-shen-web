@@ -5,10 +5,10 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>卡拉OK神歡唱系統</title>
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=20261216">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
-  <script src="youtube_client.js"></script>
+  <script src="youtube_client.js?v=20261216"></script>
 </head>
 
 <body>
@@ -201,18 +201,17 @@
 
     <!-- Settings Modal (PC) -->
     <div id="settings-modal" style="display: none; position: fixed; z-index: 9999; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8);">
-      <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); background: #1e1e1e; padding: 25px; border-radius: 12px; width: 90%; max-width: 440px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); border: 1px solid rgba(187,134,252,0.2);">
-        <h2 style="color: #bb86fc; margin-top: 0; margin-bottom: 18px; font-size: 1.4rem;"><i class="fas fa-cog"></i> 系統設定</h2>
-        <label for="pc-admin-pass" style="color: #e0e0e0; font-size: 0.92rem;">手機端管理員密碼：</label>
-        <input type="password" id="pc-admin-pass" placeholder="(預設為空：允許所有人進入)" style="width: 100%; box-sizing: border-box; margin-top: 8px; margin-bottom: 16px; padding: 10px; border-radius: 8px; border: 1px solid #444; background: #121212; color: white; font-size: 0.95rem;">
-
-        <label for="pc-backend-url" style="color: #e0e0e0; font-size: 0.92rem;">串流伺服器網址（選填，解鎖線上歌曲升降 Key／去人聲）：</label>
-        <input type="url" id="pc-backend-url" placeholder="例：https://你的server.onrender.com" style="width: 100%; box-sizing: border-box; margin-top: 8px; padding: 10px; border-radius: 8px; border: 1px solid #444; background: #121212; color: white; font-size: 0.95rem;">
-        <p style="font-size: 0.8rem; color: #999; margin: 8px 0 16px 0; line-height: 1.45;">
-          純靜態網頁下亦可透過「本機檔案」按鈕直接播電腦裡的影片與音樂（完整支援升降 Key、去人聲與迴音）。若希望線上點歌也啟用音訊特效，可將專案內的 <code>server.py</code> 部署至 Render / Zeabur 後填入網址。
+      <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); background: #1e1e1e; padding: 25px; border-radius: 12px; width: 90%; max-width: 400px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); border: 1px solid rgba(187,134,252,0.2);">
+        <h2 style="color: #bb86fc; margin-top: 0; margin-bottom: 20px; font-size: 1.5rem;"><i class="fas fa-key"></i> 系統設定</h2>
+        <label for="pc-admin-pass" style="color: #e0e0e0; font-size: 0.95rem;">手機端管理員密碼：</label>
+        <div style="display: flex; gap: 10px; margin-top: 10px;">
+          <input type="password" id="pc-admin-pass" placeholder="(預設為空：允許所有人進入)" style="flex: 1; padding: 10px; border-radius: 8px; border: 1px solid #444; background: #121212; color: white; font-size: 1rem;">
+          <button id="save-settings-btn" style="background: #bb86fc; color: #000; border: none; padding: 10px 20px; border-radius: 8px; font-weight: bold; cursor: pointer;">儲存</button>
+        </div>
+        <p style="font-size: 0.85rem; color: #888; margin-top: 15px; line-height: 1.4;">
+          如果不填寫密碼（空白），任何開啟手機端網頁的人都能解鎖管理員面板（控制切歌、音量等）。<br><br>
+          <span style="color: #cf6679;">【提示】公開場合建議設定密碼。</span>
         </p>
-
-        <button id="save-settings-btn" style="width: 100%; background: #bb86fc; color: #000; border: none; padding: 10px 20px; border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 1rem;">儲存設定</button>
         <button id="close-settings" style="position: absolute; top: 15px; right: 15px; background: transparent; border: none; color: #888; font-size: 1.5rem; cursor: pointer;">&times;</button>
       </div>
     </div>
@@ -264,7 +263,7 @@
     <img src="image/LiyuChillGuy.svg" alt="Mascot">
   </div>
 
-  <script src="script.js"></script>
+  <script src="script.js?v=20261216"></script>
 </body>
 
 </html>

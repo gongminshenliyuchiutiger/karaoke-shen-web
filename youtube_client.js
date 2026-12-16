@@ -20,22 +20,6 @@
     ];
 
     let backendAvailable = null; // null = 未檢查, true = 有後端, false = 純靜態網頁
-    const STORAGE_BACKEND_KEY = 'karaoke_backend_url';
-
-    function getCustomBackendUrl() {
-        return (localStorage.getItem(STORAGE_BACKEND_KEY) || '').trim().replace(/\/+$/, '');
-    }
-
-    function setCustomBackendUrl(url) {
-        const cleaned = (url || '').trim().replace(/\/+$/, '');
-        if (cleaned) localStorage.setItem(STORAGE_BACKEND_KEY, cleaned);
-        else localStorage.removeItem(STORAGE_BACKEND_KEY);
-        backendAvailable = null; // 重置快取，下次重新偵測
-    }
-
-    function getApiBase() {
-        return getCustomBackendUrl() || '';
-    }
 
     async function fetchWithTimeout(url, options = {}, timeoutMs = 4500) {
         const controller = new AbortController();
@@ -50,21 +34,19 @@
 
     async function checkBackend() {
         if (backendAvailable !== null) return backendAvailable;
-        const customUrl = getCustomBackendUrl();
         const host = location.hostname || '';
         if (
-            !customUrl &&
-            (location.protocol === 'file:' ||
-                host.endsWith('.github.io') ||
-                host.endsWith('.vercel.app') ||
-                host.endsWith('.netlify.app') ||
-                host.endsWith('.pages.dev'))
+            location.protocol === 'file:' ||
+            host.endsWith('.github.io') ||
+            host.endsWith('.vercel.app') ||
+            host.endsWith('.netlify.app') ||
+            host.endsWith('.pages.dev')
         ) {
             backendAvailable = false;
             return false;
         }
         try {
-            const res = await fetchWithTimeout(`${getApiBase()}/api/ping`, {}, 2000);
+            const res = await fetchWithTimeout('/api/ping', {}, 2000);
             if (res.ok) {
                 const data = await res.json();
                 backendAvailable = (data && data.status === 'ok');
@@ -161,7 +143,7 @@
     async function searchYouTube(query, count = 20) {
         const hasBackend = await checkBackend();
         if (hasBackend) {
-            const res = await fetch(`${getApiBase()}/api/search?q=${encodeURIComponent(query)}&count=${count}`);
+            const res = await fetch(`/api/search?q=${encodeURIComponent(query)}&count=${count}`);
             if (res.ok) {
                 const data = await res.json();
                 return data.results || [];
@@ -181,7 +163,7 @@
         const hasBackend = await checkBackend();
         if (hasBackend) {
             try {
-                const res = await fetch(`${getApiBase()}/api/video_info?url=${encodeURIComponent(url)}`);
+                const res = await fetch(`/api/video_info?url=${encodeURIComponent(url)}`);
                 if (res.ok) {
                     const data = await res.json();
                     if (data && data.video) return data.video;
@@ -234,7 +216,7 @@
         if (hasBackend) {
             return {
                 mode: 'video',
-                url: `${getApiBase()}/api/proxy_stream?v=${encodeURIComponent(videoId)}`,
+                url: `/api/proxy_stream?v=${encodeURIComponent(videoId)}`,
             };
         }
 
@@ -247,8 +229,6 @@
 
     global.YouTubeClient = {
         checkBackend,
-        getCustomBackendUrl,
-        setCustomBackendUrl,
         extractYouTubeId,
         searchYouTube,
         getVideoInfo,

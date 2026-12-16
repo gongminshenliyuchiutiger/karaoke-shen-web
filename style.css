@@ -1527,6 +1527,7 @@ footer {
 }
 
 /* 解除 .player-section 與 #app 的 backdrop-filter/transform 限制，讓全螢幕 fixed 真正相對於視窗 (0, 0) 滿版 */
+body.is-fullscreen-mode .player-section,
 .player-section:has(#video-wrapper.pseudo-fullscreen) {
     backdrop-filter: none !important;
     -webkit-backdrop-filter: none !important;
@@ -1535,9 +1536,32 @@ footer {
     z-index: 99990 !important;
 }
 
+body.is-fullscreen-mode #app,
 #app:has(#video-wrapper.pseudo-fullscreen) {
     animation: none !important;
     transform: none !important;
+}
+
+#video-wrapper.pseudo-fullscreen {
+    position: fixed !important;
+    top: 0 !important;
+    left: 0 !important;
+    width: 100vw !important;
+    height: 100vh !important;
+    max-width: none !important;
+    max-height: none !important;
+    aspect-ratio: auto !important;
+    z-index: 99999 !important;
+    background: #000 !important;
+    border-radius: 0 !important;
+}
+
+#video-wrapper.pseudo-fullscreen #yt-iframe-container,
+#video-wrapper.pseudo-fullscreen #yt-player,
+#video-wrapper.pseudo-fullscreen iframe,
+#video-wrapper.pseudo-fullscreen video {
+    width: 100% !important;
+    height: 100% !important;
 }
 
 #mobile-remote-widget {

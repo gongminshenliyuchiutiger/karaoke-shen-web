@@ -334,6 +334,7 @@ function startIframeFallback(videoId) {
             playerVars: {
                 autoplay: 1,
                 controls: 1,
+                fs: 0,
                 rel: 0,
                 playsinline: 1,
             },
@@ -536,6 +537,7 @@ function js_toggle_fullscreen() {
     if (!wrapper) return;
 
     const isPseudoNow = wrapper.classList.toggle('pseudo-fullscreen');
+    document.body.classList.toggle('is-fullscreen-mode', isPseudoNow);
     const mascotEl = document.getElementById('floating-mascot');
     const fsBtn = document.getElementById('fullscreen-btn');
     const exitFsFab = document.getElementById('exit-fullscreen-fab');
@@ -569,6 +571,7 @@ document.addEventListener('fullscreenchange', () => {
     const exitFsFab = document.getElementById('exit-fullscreen-fab');
     if (!document.fullscreenElement && wrapper && wrapper.classList.contains('pseudo-fullscreen')) {
         wrapper.classList.remove('pseudo-fullscreen');
+        document.body.classList.remove('is-fullscreen-mode');
         if (mascotEl) mascotEl.style.display = 'block';
         if (fsBtn) fsBtn.innerHTML = '<i class="fas fa-expand"></i> <span>全螢幕</span>';
         if (exitFsFab) exitFsFab.style.display = 'none';
@@ -2046,14 +2049,10 @@ const settingsModal = document.getElementById('settings-modal');
 const closeSettings = document.getElementById('close-settings');
 const saveSettingsBtn = document.getElementById('save-settings-btn');
 const pcAdminPass = document.getElementById('pc-admin-pass');
-const pcBackendUrl = document.getElementById('pc-backend-url');
 
 if (settingsBtn) {
     settingsBtn.addEventListener('click', () => {
         if (pcAdminPass) pcAdminPass.value = localStorage.getItem('karaoke_admin_pass') || '';
-        if (pcBackendUrl && typeof YouTubeClient !== 'undefined') {
-            pcBackendUrl.value = YouTubeClient.getCustomBackendUrl();
-        }
         if (settingsModal) settingsModal.style.display = 'block';
     });
 }
@@ -2068,9 +2067,6 @@ if (saveSettingsBtn) {
     saveSettingsBtn.addEventListener('click', () => {
         if (pcAdminPass) {
             localStorage.setItem('karaoke_admin_pass', pcAdminPass.value);
-        }
-        if (pcBackendUrl && typeof YouTubeClient !== 'undefined') {
-            YouTubeClient.setCustomBackendUrl(pcBackendUrl.value);
         }
         alert('系統設定已儲存！');
         if (settingsModal) settingsModal.style.display = 'none';
