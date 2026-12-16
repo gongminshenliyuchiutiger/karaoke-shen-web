@@ -1,5 +1,5 @@
 /**
- * 跨平台 YouTube 搜尋與串流解析模組（雙模自動偵測）：
+ * 跨平臺 YouTube 搜尋與串流解析模組（雙模自動偵測）：
  * 1. 若同源後端 (server.py) 可用，優先使用 /api/* (yt-dlp)，畫質最穩且 100% 支援 Web Audio 升降 Key 與去人聲。
  * 2. 若為純靜態網頁模式（如 GitHub Pages / Vercel），自動透過公開 Piped / Invidious API 與 oEmbed 搜尋並取得串流，
  *    若公開串流節點暫時受限，主機端會自動降級為 YouTube IFrame Player 確保跨作業系統皆可播放。

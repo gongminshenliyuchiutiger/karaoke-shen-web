@@ -380,22 +380,31 @@
         }
 
         .admin-playback-controls {
-            display: flex;
-            gap: 10px;
-            margin-bottom: 20px;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            margin-bottom: 12px;
         }
 
         .btn-control {
-            flex: 1;
-            padding: 12px;
-            font-size: 1rem;
+            width: 100%;
+            min-width: 0;
+            padding: 10px 6px;
+            font-size: 0.82rem;
             border-radius: 10px;
             border: none;
             display: flex;
+            flex-direction: column;
             align-items: center;
             justify-content: center;
-            gap: 8px;
+            gap: 5px;
             font-weight: bold;
+            white-space: nowrap;
+            line-height: 1.2;
+        }
+
+        .btn-control i {
+            font-size: 1.1rem;
         }
 
         .btn-play-pause {
@@ -535,6 +544,7 @@
             .danmaku-quick-btns { grid-template-columns: repeat(2, 1fr); }
             .btn-group { gap: 6px; }
             .add-btn, .preview-btn { padding: 8px 8px; font-size: 0.82rem; }
+            .btn-control { padding: 9px 4px; font-size: 0.76rem; }
         }
     </style>
 </head>
@@ -640,39 +650,40 @@
                 </h3>
 
 
-                <div class="admin-playback-controls"
-                    style="margin-top: 15px; margin-bottom: 20px; gap: 10px; display: grid; grid-template-columns: 1fr 1fr 1fr;">
+                <div class="admin-playback-controls" style="margin-top: 12px;">
                     <button class="btn-control"
                         style="background: #ff00ff; color: white; border: none; box-shadow: 0 0 10px rgba(255,0,255,0.4);"
                         onclick="remoteToggleQR()">
-                        <div style="display: flex; flex-direction: column; align-items: center;">
-                            <i class="fas fa-qrcode" style="font-size: 1.2rem; margin-bottom: 4px;"></i>
-                            <span style="font-size: 0.85rem;">QRcode</span>
-                        </div>
+                        <i class="fas fa-qrcode"></i>
+                        <span>QRcode</span>
                     </button>
                     <button class="btn-control btn-play-pause" onclick="remotePlayPause()">
-                        <i class="fas fa-play"></i> / <i class="fas fa-pause"></i> 播放
+                        <span style="display:inline-flex; gap:6px;"><i class="fas fa-play"></i><i class="fas fa-pause"></i></span>
+                        <span>播放 / 暫停</span>
                     </button>
                     <button class="btn-control btn-skip" onclick="remoteSkip()">
-                        <i class="fas fa-step-forward"></i> 切歌
+                        <i class="fas fa-step-forward"></i>
+                        <span>切歌</span>
                     </button>
                 </div>
 
-                <div class="admin-playback-controls" style="margin-bottom: 10px;">
+                <div class="admin-playback-controls">
                     <button class="btn-control" style="background: #ff9800; color: black;" onclick="remoteSeek(-10)">
-                        <i class="fas fa-undo"></i> -10s
+                        <i class="fas fa-undo"></i>
+                        <span>-10s</span>
                     </button>
                     <button class="btn-control" style="background: #ffc107; color: black;" onclick="remoteSeek(10)">
-                        <i class="fas fa-redo"></i> +10s
+                        <i class="fas fa-redo"></i>
+                        <span>+10s</span>
                     </button>
                     <button class="btn-control" style="background: #444; color: white;"
                         onclick="remoteToggleFullscreen()">
-                        <i class="fas fa-expand"></i> 全螢幕
+                        <i class="fas fa-expand"></i>
+                        <span>全螢幕</span>
                     </button>
                 </div>
 
-                <div class="admin-playback-controls"
-                    style="margin-bottom: 10px; align-items: center; background: rgba(255,255,255,0.05); padding: 8px 12px; border-radius: 10px;">
+                <div style="display: flex; margin-bottom: 12px; align-items: center; background: rgba(255,255,255,0.05); padding: 8px 12px; border-radius: 10px;">
                     <i class="fas fa-volume-down" style="color: #888;"></i>
                     <input type="range" id="remote-volume" min="0" max="1" step="0.05" value="1"
                         style="flex: 1; margin: 0 10px;" oninput="remoteSetVolume(this.value)">
@@ -680,44 +691,53 @@
                 </div>
 
                 <div id="mobile-audio-fx-group">
-                    <div class="admin-playback-controls" style="margin-bottom: 10px;">
+                    <div class="admin-playback-controls">
                         <button class="btn-control" style="background: #e91e63; color: white;"
                             onclick="remoteVocalMode('guide')">
-                            <i class="fas fa-microphone-alt"></i> 導唱
+                            <i class="fas fa-microphone-alt"></i>
+                            <span>導唱</span>
                         </button>
                         <button class="btn-control" style="background: #9c27b0; color: white;"
                             onclick="remoteVocalMode('singing')">
-                            <i class="fas fa-microphone-slash"></i> 歡唱
+                            <i class="fas fa-microphone-slash"></i>
+                            <span>歡唱</span>
                         </button>
                         <button class="btn-control" id="mobile-echo-btn" style="background: #00796b; color: white;" onclick="remoteToggleEcho()">
-                            <i class="fas fa-microphone-alt"></i> 迴音
+                            <i class="fas fa-microphone-alt"></i>
+                            <span>迴音</span>
                         </button>
                     </div>
 
-                    <div class="admin-playback-controls" style="margin-bottom: 12px;">
+                    <div class="admin-playback-controls">
                         <button class="btn-control" style="background: #2196f3; color: white;" onclick="remotePitch(-1)">
-                            <i class="fas fa-arrow-down"></i> 降KEY
+                            <i class="fas fa-arrow-down"></i>
+                            <span>降KEY</span>
                         </button>
                         <button class="btn-control" style="background: #607d8b; color: white;" onclick="remoteResetPitch()">
-                            原調
+                            <i class="fas fa-music"></i>
+                            <span>原調</span>
                         </button>
                         <button class="btn-control" style="background: #4caf50; color: white;" onclick="remotePitch(1)">
-                            <i class="fas fa-arrow-up"></i> 升KEY
+                            <i class="fas fa-arrow-up"></i>
+                            <span>升KEY</span>
                         </button>
                     </div>
                 </div>
                 
-                <div class="admin-playback-controls" style="margin-bottom: 12px;">
+                <div class="admin-playback-controls">
                     <button class="btn-control"
                         style="background: linear-gradient(45deg, #ff00ff, #00ffff); color: white;"
                         onclick="remoteToggleFX()">
-                        <i class="fas fa-magic"></i> 霓虹模式
+                        <i class="fas fa-magic"></i>
+                        <span>霓虹模式</span>
                     </button>
                     <button class="btn-control" id="mobile-mode-btn" style="background: #3f51b5; color: white;" onclick="remoteToggleMode()">
-                        <i class="fas fa-repeat"></i> <span id="mobile-mode-text">全曲循環</span>
+                        <i class="fas fa-repeat"></i>
+                        <span id="mobile-mode-text">全曲循環</span>
                     </button>
                     <button class="btn-control" id="mobile-autoplay-btn" style="background: #5d4037; color: white;" onclick="remoteToggleAutoplayIdle()">
-                        <i class="fas fa-infinity"></i> 公播
+                        <i class="fas fa-infinity"></i>
+                        <span>公播</span>
                     </button>
                 </div>
             </div> <!-- End of admin-controls-container -->
@@ -762,7 +782,7 @@
 
     <div id="preview-modal" class="modal">
         <div class="modal-content">
-            <span class="close-modal" id="close-preview">&times;</span>
+            <span class="close-modal" id="close-preview"><i class="fas fa-times"></i></span>
             <div id="video-wrapper" class="video-container">
                 <video id="preview-video" controls playsinline></video>
             </div>
@@ -831,7 +851,7 @@
         }
 
         function setP2PStatus(state, text) {
-            p2pStatusText.innerText = text;
+            p2pStatusText.innerHTML = text;
             if (state === 'connected') {
                 p2pDot.style.background = '#03dac6';
                 p2pConnectBox.style.display = 'none';
@@ -890,7 +910,7 @@
                 hostConn = mobilePeer.connect(`karaoke-shen-room-${cleaned}`, { reliable: true });
 
                 hostConn.on('open', () => {
-                    setP2PStatus('connected', `已連線 (${cleaned})`);
+                    setP2PStatus('connected', `<i class="fas fa-link"></i> ${cleaned}`);
                     sendP2P({ type: 'get_state' });
                 });
 

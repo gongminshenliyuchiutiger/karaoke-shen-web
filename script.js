@@ -628,10 +628,10 @@ function generateRoomCode() {
     return code;
 }
 
-function updateP2PStatusUI(text, color = '#03dac6') {
+function updateP2PStatusUI(html, color = '#03dac6') {
     const badge = document.getElementById('p2p-status-badge');
     if (badge) {
-        badge.innerText = text;
+        badge.innerHTML = html;
         badge.style.color = color;
     }
 }
@@ -844,12 +844,12 @@ async function initP2PHost(forceNewRoom = false) {
     });
 
     hostPeer.on('open', () => {
-        updateP2PStatusUI('待命中 (0 台)', '#03dac6');
+        updateP2PStatusUI('<i class="fas fa-link"></i> (0 臺)', '#03dac6');
     });
 
     hostPeer.on('connection', (conn) => {
         p2pConnections.add(conn);
-        updateP2PStatusUI(`已連線 (${p2pConnections.size} 台)`, '#03dac6');
+        updateP2PStatusUI(`<i class="fas fa-link"></i> (${p2pConnections.size} 臺)`, '#03dac6');
 
         conn.on('open', () => {
             conn.send({
@@ -865,7 +865,7 @@ async function initP2PHost(forceNewRoom = false) {
         conn.on('close', () => {
             p2pConnections.delete(conn);
             updateP2PStatusUI(
-                p2pConnections.size > 0 ? `已連線 (${p2pConnections.size} 台)` : '待命中 (0 台)',
+                `<i class="fas fa-link"></i> (${p2pConnections.size} 臺)`,
                 '#03dac6'
             );
         });

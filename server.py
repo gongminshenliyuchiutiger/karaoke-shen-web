@@ -1,4 +1,4 @@
-"""跨平台卡拉OK神 Web 後端伺服器（選用，支援 Windows / macOS / Linux）。
+"""跨平臺卡拉OK神 Web 後端伺服器（選用，支援 Windows / macOS / Linux）。
 
 提供靜態網頁服務與 yt-dlp YouTube 搜尋 / 串流代理 API，
 讓純網頁版在任何作業系統上都能搭配本機或雲端後端取得最穩定的串流與升降 Key 體驗。
@@ -263,7 +263,7 @@ def main():
     local_ip = get_local_ip()
 
     print("=" * 55)
-    print("  卡拉OK神歡唱系統 - 跨平台網頁伺服器已啟動")
+    print("  卡拉OK神歡唱系統 - 跨平臺網頁伺服器已啟動")
     print(f"  本機瀏覽器開啟: http://localhost:{port}")
     print(f"  區網連線網址:   http://{local_ip}:{port}")
     print("  (手機掃描網頁右下角 QR Code 或輸入房號即可跨網路遠端點歌)")
