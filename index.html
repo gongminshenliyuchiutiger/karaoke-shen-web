@@ -5,7 +5,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>卡拉OK神歡唱系統</title>
-  <link rel="stylesheet" href="style.css?v=20261216_3">
+  <link rel="stylesheet" href="style.css?v=20261216_5">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
   <script src="youtube_client.js?v=20261216_2"></script>
@@ -235,11 +235,11 @@
           <span><i class="fas fa-mobile-alt"></i> 手機點歌</span>
           <button id="close-mobile-popup"><i class="fas fa-times"></i></button>
         </div>
-        <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; background:rgba(187,134,252,0.12); border:1px solid rgba(187,134,252,0.3); border-radius:8px; padding:6px 10px; margin-bottom:10px; font-size:0.82rem;">
-          <span style="white-space:nowrap;">房號：<strong id="p2p-room-code" style="color:#03dac6; letter-spacing:2px;">------</strong> <button id="copy-room-code-btn" class="btn btn-ghost btn-icon-only" title="複製房號" style="padding:2px 5px; font-size:0.75rem;"><i class="fas fa-copy"></i></button></span>
-          <div style="display:flex; align-items:center; gap:6px; white-space:nowrap;">
+        <div style="width:100%; box-sizing:border-box; display:flex; align-items:center; justify-content:space-between; gap:6px; flex-wrap:nowrap; background:rgba(187,134,252,0.12); border:1px solid rgba(187,134,252,0.3); border-radius:8px; padding:6px 10px; margin-bottom:10px; font-size:0.8rem;">
+          <span style="display:inline-flex; align-items:center; gap:4px; white-space:nowrap; flex-shrink:0;">房號：<strong id="p2p-room-code" style="color:#03dac6; letter-spacing:1px;">------</strong><button id="copy-room-code-btn" class="btn btn-ghost btn-icon-only" title="複製房號" style="padding:2px 4px; font-size:0.78rem;"><i class="fas fa-copy"></i></button></span>
+          <div style="display:flex; align-items:center; gap:4px; white-space:nowrap; flex-shrink:0;">
             <span id="p2p-status-badge" style="color:#aaa; font-size:0.75rem; white-space:nowrap;">連線中...</span>
-            <button id="refresh-room-btn" class="btn btn-ghost btn-icon-only" title="更換房號" style="padding:2px 6px; font-size:0.8rem;">
+            <button id="refresh-room-btn" class="btn btn-ghost btn-icon-only" title="更換房號" style="padding:2px 4px; font-size:0.78rem;">
               <i class="fas fa-sync-alt"></i>
             </button>
           </div>

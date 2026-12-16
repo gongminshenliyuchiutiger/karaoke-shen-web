@@ -680,8 +680,8 @@ footer {
   border: 1px solid var(--glass-border);
   border-radius: 20px;
   padding: 18px;
-  width: 290px;
-  max-width: calc(100vw - 28px);
+  width: 310px;
+  max-width: calc(100vw - 24px);
   box-sizing: border-box;
   display: none;
   flex-direction: column;
